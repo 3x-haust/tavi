@@ -1,6 +1,6 @@
 import { cssVars, fonts } from "@axolotl/kit";
 
-import { keyVars } from "./keyboard";
+export const display = `"Gowun Dodum Tavi", ui-rounded, "Apple SD Gothic Neo", system-ui, sans-serif`;
 
 export const rounded = `ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard, system-ui, sans-serif`;
 
@@ -18,7 +18,6 @@ export const taviLight = {
   "lift": "0 1px 2px rgb(60 50 30 / 0.05), 0 12px 32px -16px rgb(60 50 30 / 0.22)",
   "mark": "#3a3b45",
   "mark-bar": "#5585c6",
-  ...keyVars.light,
 };
 
 export const taviDark: Partial<typeof taviLight> = {
@@ -35,13 +34,12 @@ export const taviDark: Partial<typeof taviLight> = {
   "lift": "0 1px 0 rgb(255 255 255 / 0.04) inset, 0 16px 36px -18px rgb(0 0 0 / 0.7)",
   "mark": "#f3f0e9",
   "mark-bar": "#6f9be0",
-  ...keyVars.dark,
 };
 
 export const tavi = { light: taviLight, dark: { ...taviLight, ...taviDark } };
 
 export const taviCss = `
-${cssVars({ ...taviLight, rounded, mono: fonts.mono })}
+${cssVars({ ...taviLight, rounded, display, mono: fonts.mono })}
 &[data-scheme="dark"] {
 ${cssVars(taviDark)}
 }

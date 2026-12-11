@@ -14,12 +14,12 @@
   },
   "card": {
     "line": [
-      "한/영 키, 이제 안 눌러도 돼요.",
-      "Put down the language key."
+      "dkssudgktpdy를 쳐도 안녕하세요가 됩니다.",
+      "Type dkssudgktpdy, get 안녕하세요."
     ],
     "rest": [
-      "Tavi는 한국어와 영어를 한 번에 치게 해 주는 macOS 입력기예요.",
-      "A macOS input method for people who write Korean and English together."
+      "단어마다 한국어인지 영어인지 알아서 맞춰 주는 Mac 입력기예요.",
+      "A Mac input method that fixes each word when you forget the language key."
     ],
     "status": [
       "macOS 14 이상 · 무료",
@@ -40,17 +40,20 @@
     {
       "path": "",
       "title": [
-        "Tavi: 한/영 키, 이제 안 눌러도 돼요",
-        "Tavi: put down the language key"
+        "Tavi: dkssudgktpdy를 쳐도 안녕하세요가 됩니다",
+        "Tavi: type dkssudgktpdy, get 안녕하세요"
       ],
       "description": [
-        "Tavi는 한국어와 영어를 한 번에 치게 해 주는 macOS 입력기예요. dkssudgktpdy를 치면 안녕하세요, APIfmf를 치면 API를이 나와요. 무료예요.",
-        "Tavi is a macOS input method for people who write Korean and English together. Type dkssudgktpdy and get 안녕하세요. Free and open source."
+        "한/영 키를 깜빡하고 쳐도 Tavi가 단어마다 알아서 바꿔요. APIfmf는 API를, gksdudwjsghks는 한영전환이 돼요. 무료 Mac 입력기예요.",
+        "Type Korean with the keyboard still in English, and Tavi turns each word into the one you meant: APIfmf becomes API를. A free input method for Mac."
       ],
-      "image": "og/home.png",
+      "image": [
+        "og/home.png",
+        "og/home-en.png"
+      ],
       "imageAlt": [
-        "Tavi: 한/영 키, 이제 안 눌러도 돼요",
-        "Tavi: put down the language key"
+        "dkssudgktpdy를 친 키가 Tavi에서 안녕하세요로 나온 모습",
+        "The keys dkssudgktpdy coming out as 안녕하세요 in Tavi"
       ],
       "schema": {
         "@type": "SoftwareApplication",

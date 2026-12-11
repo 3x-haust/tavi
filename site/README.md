@@ -14,7 +14,8 @@ The Tavi page at https://axolotl.zip/tavi. It is not a site of its own: the [axo
 
 Keep `tavi` and `axolotl` side by side (`~/Personal/tavi`, `~/Personal/axolotl`). `npm run dev` in axolotl links this folder, so edits here show up live at http://localhost:4180/tavi.
 
-- `site/scripts/frames.sh`: types the demo sentences into the real `TaviCore` engine and writes what it showed after every key to `src/frames.json`. The keyboard demo on the page plays these frames, so rerun it after engine changes.
+- `site/scripts/frames.sh`: types the page's examples into the real `TaviCore` engine and writes what it showed after every key to `src/frames.json`. The headline (`dkssudgktpdy` turning into 안녕하세요) plays these frames, so rerun it after engine changes.
+- `site/scripts/font.sh`: subsets Gowun Dodum (OFL, licence in `public/fonts/OFL.txt`) to the characters the page uses. Rerun it after changing copy.
 - `node site/scripts/share-images.mjs`: redraws `public/icon.svg`, the PNG icons, `public/og/home.png` and the card shots.
 
 A push to `main` that touches `site/` runs `.github/workflows/site.yml`. It writes this commit into axolotl's `projects.json`, and that commit deploys axolotl.zip.
