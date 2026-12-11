@@ -147,8 +147,8 @@ function Hero() {
       >
         <motion.p className="hero-line" {...motionPresets.enter(2)}>
           {L(
-            "Tavi는 한국어와 영어를 한 번에 치게 해 주는 macOS 입력기예요. 그냥 치면 단어마다 알아서 맞춰요.",
-            "Tavi is a macOS input method for people who write Korean and English together. You just type, and each word comes out right.",
+            "Tavi는 한국어와 영어를 한 번에 치게 해 주는 macOS 입력기예요. 쓰던 흐름 그대로 치면 단어마다 알아서 맞춰요.",
+            "Tavi is a macOS input method for people who write Korean and English together. Keep typing the way you were, and each word comes out right.",
           )}
         </motion.p>
         <motion.p className="hero-get" {...motionPresets.enter(3)}>
