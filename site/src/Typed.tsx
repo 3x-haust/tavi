@@ -53,3 +53,16 @@ export function useTyped(lines: Word[][], { loop, hold = 1400 }: { loop: boolean
     },
   };
 }
+
+export function Keys({ keys, space }: { keys: string; space: boolean }) {
+  return (
+    <span className="keyrun">
+      {[...keys].map((k, n) => (
+        <span key={n} className={!space && n === keys.length - 1 ? "k hit" : "k"}>
+          {k}
+        </span>
+      ))}
+      {keys && <span className={space ? "k sp hit" : "k sp"}>␣</span>}
+    </span>
+  );
+}

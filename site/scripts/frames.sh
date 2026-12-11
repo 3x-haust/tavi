@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Types the page's examples into the real TaviCore engine and records what it shows after every key.
+# Types the demo sentences into the real TaviCore engine and records what it shows after every key.
 set -euo pipefail
 site="$(cd "$(dirname "$0")/.." && pwd)"
 work="$(mktemp -d)"
@@ -20,13 +20,7 @@ import TaviCore
 
 var engine = CompositionEngine()
 var lines: [[[String: Any]]] = []
-var examples: [[String]] = []
-for word in CommandLine.arguments[1].split(separator: " ") {
-  var e = CompositionEngine()
-  for key in word { e.append(String(key)) }
-  examples.append([String(word), e.commit(learn: false).text])
-}
-for line in CommandLine.arguments.dropFirst(3) {
+for line in CommandLine.arguments.dropFirst(2) {
   var words: [[String: Any]] = []
   for word in line.split(separator: " ") {
     var frames: [String] = []
@@ -36,20 +30,23 @@ for line in CommandLine.arguments.dropFirst(3) {
   lines.append(words)
 }
 var toggles: [[String]] = []
-for word in CommandLine.arguments[2].split(separator: " ") {
+for word in CommandLine.arguments[1].split(separator: " ") {
   var e = CompositionEngine()
   for key in word { e.append(String(key)) }
   let auto = e.text
   e.sourceChanged(to: .korean)
   toggles.append([String(word), auto, e.text])
 }
-let data = try JSONSerialization.data(withJSONObject: ["lines": lines, "toggles": toggles, "words": examples], options: [.sortedKeys])
+let data = try JSONSerialization.data(withJSONObject: ["lines": lines, "toggles": toggles], options: [.sortedKeys])
 FileManager.default.createFile(atPath: "out.json", contents: data)
 SWIFT
 cd "$work"
 swift build -c release -q
-./.build/release/Frames "APIfmf PDFvkdlf 3ro 10dlf gksdudwjsghks deploy 5km README.md github.com/3x-haust goTo" \
-  "so go" \
-  "dkssudgktpdy"
+./.build/release/Frames "so go" \
+  "dkssudgktpdy" \
+  "dhsmf 3tldp Figmafh qhkdy" \
+  "APIfmf ajswj rhclfrpdy" \
+  "push gkrh dusfkrgkfrpdy" \
+  "PDFvkdlf qhsofrpdy"
 cp out.json "$site/src/frames.json"
 echo "wrote site/src/frames.json"
