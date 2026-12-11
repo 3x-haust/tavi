@@ -3,35 +3,65 @@
   "name": "Tavi",
   "mount": "/tavi",
   "order": 30,
-  "color": { "light": "#f7f5ef", "dark": "#151519" },
-  "icon": { "svg": "icon.svg", "png32": "icon-32.png", "touch": "icon-180.png" },
+  "color": {
+    "light": "#f7f5ef",
+    "dark": "#151519"
+  },
+  "icon": {
+    "svg": "icon.svg",
+    "png32": "icon-32.png",
+    "touch": "icon-180.png"
+  },
   "card": {
-    "line": ["한영 전환 없이 쓰는 macOS 입력기예요.", "A macOS input method for Korean and English, no switching."],
-    "rest": ["그냥 치면 단어마다 한국어인지 영어인지 알아서 정해요.", "Just type. It picks Korean or English for each word."],
-    "status": ["macOS 14 이상 · 무료", "macOS 14+ · Free"],
-    "shot": { "light": "card-light.webp", "dark": "card-dark.webp", "width": 1080, "height": 700 },
+    "line": [
+      "한/영 키, 이제 안 눌러도 돼요.",
+      "Stop reaching for the language key."
+    ],
+    "rest": [
+      "Tavi는 한국어와 영어를 한 번에 치게 해 주는 macOS 입력기예요.",
+      "A macOS input method for people who write Korean and English together."
+    ],
+    "status": [
+      "macOS 14 이상 · 무료",
+      "macOS 14+ · Free"
+    ],
+    "shot": {
+      "light": "card-light.webp",
+      "dark": "card-dark.webp",
+      "width": 1080,
+      "height": 700
+    },
     "stage": {
-      "light": "radial-gradient(90% 110% at 100% 0%, #e2eaf6 0%, transparent 62%), radial-gradient(70% 90% at 0% 100%, #f1e9d8 0%, transparent 60%), #f6f3ec",
-      "dark": "radial-gradient(90% 110% at 100% 0%, rgb(85 133 198 / 0.22) 0%, transparent 62%), radial-gradient(70% 90% at 0% 100%, rgb(160 140 100 / 0.1) 0%, transparent 60%), #18181c"
+      "light": "radial-gradient(90% 120% at 100% 0%, #d0d8e6 0%, transparent 55%), radial-gradient(80% 100% at 0% 100%, #f0e2bb 0%, transparent 60%), linear-gradient(140deg, #f6eed6, #eeebe2 55%, #dce2ea)",
+      "dark": "radial-gradient(90% 120% at 100% 0%, rgb(135 160 200 / 0.3) 0%, transparent 55%), radial-gradient(80% 100% at 0% 100%, rgb(225 195 120 / 0.26) 0%, transparent 60%), linear-gradient(140deg, #1d1b13, #18191b 55%, #121821)"
     }
   },
-  "links": [],
   "pages": [
     {
       "path": "",
-      "title": ["Tavi: 한영 전환 없이 쓰는 macOS 입력기", "Tavi: type Korean and English without switching on macOS"],
+      "title": [
+        "Tavi: 한/영 키, 이제 안 눌러도 돼요",
+        "Tavi: stop reaching for the language key"
+      ],
       "description": [
-        "그냥 치면 Tavi가 단어마다 한국어인지 영어인지 알아서 정해요. dkssudgktpdy는 안녕하세요, APIfmf는 API를. 기기 안에서만, 무료, MIT.",
-        "Just type. Tavi decides, word by word, whether you meant Korean or English. Runs only on your Mac. Free and MIT licensed."
+        "Tavi는 한국어와 영어를 한 번에 치게 해 주는 macOS 입력기예요. dkssudgktpdy를 치면 안녕하세요, APIfmf를 치면 API를이 나와요. 무료예요.",
+        "Tavi is a macOS input method for people who write Korean and English together. Type dkssudgktpdy and get 안녕하세요. Free and open source."
       ],
       "image": "og/home.png",
-      "imageAlt": ["Tavi: 한영 전환 없이, 쓰던 흐름 그대로", "Tavi: Korean and English, without switching"],
+      "imageAlt": [
+        "Tavi: 한/영 키, 이제 안 눌러도 돼요",
+        "Tavi: stop reaching for the language key"
+      ],
       "schema": {
         "@type": "SoftwareApplication",
         "name": "Tavi",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "macOS 14",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "KRW"
+        },
         "license": "https://opensource.org/license/mit",
         "codeRepository": "https://github.com/3x-haust/tavi"
       }

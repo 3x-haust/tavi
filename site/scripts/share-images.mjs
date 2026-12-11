@@ -61,8 +61,8 @@ const og = `<body style="background:#f7f5ef;position:relative;overflow:hidden">
       <b style="font-size:42px;letter-spacing:-0.02em;color:#2c2d34">Tavi</b>
     </div>
     <div>
-      <p style="font-size:66px;font-weight:700;letter-spacing:-0.04em;line-height:1.18;color:#2c2d34">한영 전환 없이,<br>쓰던 흐름 그대로.</p>
-      <p style="margin-top:24px;font-size:24px;color:#696a72">macOS 입력기 · 무료 · MIT</p>
+      <p style="font-size:66px;font-weight:700;letter-spacing:-0.04em;line-height:1.18;color:#2c2d34">한/영 키,<br>이제 안 눌러도 돼요.</p>
+      <p style="margin-top:24px;font-size:24px;color:#696a72">Tavi는 무료 macOS 입력기예요.</p>
     </div>
   </div>
   <div style="position:absolute;right:64px;top:150px;width:520px;padding:34px 38px;border-radius:26px;background:#fffdf8;box-shadow:0 0 0 1px rgb(44 45 52 / .07),0 30px 60px -30px rgb(60 52 30 / .35);display:flex;flex-direction:column;gap:26px">
@@ -90,7 +90,7 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || undefined,
 });
 for (const [out, width, height, body] of jobs) {
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: out.includes("card-") ? 2 : 1 });
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${base}</style></head>${body}</html>`);
   await page.waitForTimeout(150);
   await page.screenshot({ path: out.startsWith("/") ? out : join(site, out), omitBackground: out.endsWith("-32.png") });

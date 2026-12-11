@@ -30,7 +30,7 @@ const changes: [string, string][] = [
 
 const keeps: [string, [string, string]][] = [
   ["deploy", ["영어 단어", "English word"]],
-  ["4th · 5km · 3px", ["서수와 단위", "Ordinals and units"]],
+  ["4th · 5km · 3px", ["순서와 단위", "Ordinals and units"]],
   ["README.md", ["파일 이름", "File name"]],
   ["github.com/3x-haust", ["주소", "URL"]],
   ["goTo", ["코드", "Code"]],
@@ -67,7 +67,7 @@ export function TaviHome() {
             <span>Tavi</span>
           </Link>
         }
-        line={L("한영 전환 없이 쓰는 macOS 입력기예요.", "A macOS input method for Korean and English, without switching.")}
+        line={L("Tavi는 한국어와 영어를 한 번에 치게 해 주는 macOS 입력기예요.", "A macOS input method for people who write Korean and English together.")}
         nav={
           <>
             <a href={DOWNLOAD}>{L("내려받기", "Download")}</a>
@@ -129,21 +129,21 @@ function Hero() {
       <motion.h1 {...motionPresets.enter(1)}>
         {L(
           <>
-            한영 전환 없이,
+            한/영 키,
             <br />
-            쓰던 흐름 그대로.
+            이제 안 눌러도 돼요.
           </>,
           <>
-            Korean and English,
+            Stop reaching for
             <br />
-            without switching.
+            the language key.
           </>,
         )}
       </motion.h1>
       <motion.p className="hero-sub" {...motionPresets.enter(2)}>
         {L(
-          "그냥 치면 Tavi가 단어마다 한국어인지 영어인지 알아서 정해요.",
-          "Just type. Tavi decides, word by word, whether you meant Korean or English.",
+          "Tavi는 한국어와 영어를 한 번에 치게 해 주는 macOS 입력기예요. 그냥 치면 단어마다 알아서 맞춰요.",
+          "Tavi is a macOS input method for people who write Korean and English together. You just type, and each word comes out right.",
         )}
       </motion.p>
       <motion.div className="hero-cta" {...motionPresets.enter(3)}>
@@ -159,8 +159,8 @@ function Hero() {
         <Typing label={L("Tavi로 친 문장:", "Sentences typed with Tavi:")} keysLabel={L("누른 키", "Keys")} />
         <p className="hero-note">
           {L(
-            "위 글자는 Tavi 엔진에 같은 키를 실제로 넣어서 나온 그대로예요. 밑줄은 아직 입력 중인 단어예요.",
-            "Every frame above is what the Tavi engine actually showed for these keys. The underline marks the word still being typed.",
+            "같은 키를 Tavi에 그대로 넣었을 때 화면에 나온 모습이에요. 밑줄 친 단어는 아직 치고 있는 단어예요.",
+            "This is exactly what Tavi showed for these keys. The underlined word is still being typed.",
           )}
         </p>
       </motion.div>
@@ -172,20 +172,20 @@ function Keys() {
   const L = useL();
   const [on, setOn] = useState<boolean[]>(toggles.map(() => false));
   const rows: [string[], string, string][] = [
-    [[L("그냥 입력", "Just type")], "단어마다 한국어인지 영어인지 알아서 정해요.", "Tavi picks Korean or English for each word."],
-    [[L("한/영 키", "Input switch key")], "입력 중인 단어를 한국어 ⇄ 영어로 바꿔요. 평소 쓰던 키 그대로예요.", "Flips the word you are typing between Korean and English. It is the key you already use."],
-    [["Space"], "단어를 확정하고 띄어 써요.", "Confirms the word and adds a space."],
-    [["Enter"], "단어를 확정하고 그대로 줄바꿈·전송해요. 한 번이면 돼요.", "Confirms the word and sends the Enter too, so one press submits."],
-    [["Esc"], "단어를 확정하고 Esc는 앱에 그대로 가요. vim도 괜찮아요.", "Confirms the word and passes Esc on to the app, so vim still works."],
+    [[L("그냥 치기", "Typing")], "한국어인지 영어인지 단어마다 Tavi가 정해요.", "Tavi picks Korean or English for each word."],
+    [[L("한/영 키", "Switch key")], "Tavi가 틀렸으면 한 번 눌러요. 치고 있던 단어만 바뀌어요.", "If Tavi guessed wrong, press it once. Only the word you are typing changes."],
+    [["Space"], "단어를 확정하고 한 칸 띄어요.", "Locks in the word and adds a space."],
+    [["Enter"], "단어를 확정하고 바로 보내요. 두 번 안 눌러도 돼요.", "Locks in the word and sends it. One press is enough."],
+    [["Esc"], "단어를 확정하고 Esc는 앱으로 넘겨요. vim에서도 똑같아요.", "Locks in the word and hands Esc to the app, so vim works as usual."],
   ];
   return (
     <section className="block keys-block">
       <motion.div className="block-head" {...motionPresets.rise}>
-        <h2>{L("새로 외울 키는 없어요.", "No new keys to learn.")}</h2>
+        <h2>{L("누르던 키 그대로 써요.", "Your keys stay where they are.")}</h2>
         <p className="lede">
           {L(
-            "Caps Lock, fn, ⌃Space… 한/영 전환에 쓰던 키가 그대로 정정 키가 돼요. 입력 중인 단어가 없으면 원래대로 입력 소스를 바꿔요.",
-            "Caps Lock, fn, ⌃Space: whatever switches your input source now also corrects a word. With no word in progress it switches the source as before.",
+            "Caps Lock이든 fn이든 ⌃Space든, 한/영을 바꾸던 키를 그대로 써요. 치고 있는 단어가 있으면 그 단어를 바꾸고, 없으면 예전처럼 입력 소스를 바꿔요.",
+            "Caps Lock, fn or Control-Space: keep the key you already use to switch. Mid-word, it flips that word. Otherwise it switches the input source as before.",
           )}
         </p>
       </motion.div>
@@ -228,8 +228,8 @@ function Keys() {
           </div>
           <p className="flip-note">
             {L(
-              "so와 go는 영어 단어라 그대로 둬요. 내·해를 쓰려던 거라면 한/영 키 한 번이면 돼요.",
-              "so and go are English words, so Tavi leaves them. If you meant 내 or 해, one press of the switch key fixes it.",
+              "so나 go는 영어 단어라서 그대로 둬요. 내나 해를 치려던 거면 한/영 키를 한 번 누르면 돼요.",
+              "so and go are English words, so Tavi leaves them. If you meant 내 or 해, press the switch key once.",
             )}
           </p>
         </motion.div>
@@ -243,11 +243,11 @@ function Rules() {
   return (
     <section className="block">
       <motion.div className="block-head" {...motionPresets.rise}>
-        <h2>{L("섞어 쓰는 말을 알아봐요.", "It knows how mixed writing looks.")}</h2>
+        <h2>{L("API를, PDF파일도 멈추지 않고 쳐요.", "Mixed words come out right.")}</h2>
         <p className="lede">
           {L(
-            "영어 뒤에 붙은 조사, 숫자 뒤의 단위까지 나눠서 읽어요. 코드와 주소는 손대지 않아요.",
-            "It splits an English word from the Korean particle after it, and a number from its counter. Code and addresses stay untouched.",
+            "영어 뒤에 붙는 조사, 숫자 뒤에 붙는 단위도 알아서 나눠요. 파일 이름이나 주소, 코드는 친 그대로 둬요.",
+            "Tavi splits an English word from the Korean ending after it, and a number from its counter. File names, URLs and code stay exactly as you typed them.",
           )}
         </p>
       </motion.div>
@@ -285,18 +285,18 @@ function Rules() {
 function Learn() {
   const L = useL();
   const steps: [string, string][] = [
-    ["지켜보기만 해요", "Just watching"],
-    ["아직 지켜봐요", "Still watching"],
-    ["이제 이렇게 써요", "Now it writes it this way"],
+    ["보고만 있어요", "Watching"],
+    ["아직 보고만 있어요", "Still watching"],
+    ["이제 이렇게 써요", "From now on, your spelling"],
   ];
   return (
     <section className="block learn">
       <motion.div className="block-head" {...motionPresets.rise}>
-        <h2>{L("쓸수록 내 표기로.", "It learns your spelling.")}</h2>
+        <h2>{L("내 닉네임은 세 번이면 외워요.", "Three times, and it knows your spelling.")}</h2>
         <p className="lede">
           {L(
-            "같은 표기를 세 번 확정하면 그때부터 그렇게 써요. 3Xhaust처럼 대소문자가 섞인 닉네임도 그대로 기억해요. 대소문자를 넘겨짚지는 않아요.",
-            "Confirm the same spelling three times and Tavi uses it from then on. Mixed-case names like 3Xhaust are kept exactly. It never guesses casing on its own.",
+            "같은 표기로 세 번 확정하면 그다음부터 그렇게 써요. 3Xhaust처럼 대소문자가 섞여도 친 그대로 기억해요. 대소문자를 마음대로 바꾸지는 않아요.",
+            "Confirm the same spelling three times and Tavi uses it from then on. Mixed case like 3Xhaust stays exactly as you typed it. It never changes case on its own.",
           )}
         </p>
       </motion.div>
@@ -323,8 +323,8 @@ function Learn() {
       </motion.p>
       <p className="small">
         {L(
-          "배운 단어는 Tavi 앱의 「내 단어」에서 보고 고치고 지울 수 있어요. 많이 쓴 표기일수록 앞서요.",
-          "Learned words live in My words in the Tavi app, where you can edit or delete them. Spellings you use more rank higher.",
+          "외운 단어는 Tavi 앱의 「내 단어」에서 보고 고치고 지울 수 있어요. 자주 쓴 표기가 먼저 나와요.",
+          "Learned words are in My words in the Tavi app, where you can edit or delete them. The spelling you use most wins.",
         )}
       </p>
     </section>
@@ -334,15 +334,15 @@ function Learn() {
 function Local() {
   const L = useL();
   const facts: [string, string, string, string][] = [
-    ["약 0.2MB", "~0.2MB", "기기 안의 작은 통계 모델로만 정해요.", "Every decision comes from a small statistical model on your Mac."],
-    ["보내는 글 없음", "Nothing sent", "입력한 글은 어디로도 보내지 않아요. 문장이나 키 기록도 남기지 않아요.", "Nothing you type leaves your Mac. No sentences or keystrokes are stored."],
-    ["하루 한 번", "Once a day", "네트워크는 새 릴리스를 확인할 때만 써요.", "The network is used only to check for a new release."],
-    ["권한 없음", "No permissions", "손쉬운 사용, 입력 모니터링 권한이 필요 없어요.", "No Accessibility or Input Monitoring permission needed."],
+    ["약 0.2MB", "~0.2MB", "Mac 안에 있는 작은 통계 모델 하나로 정해요.", "One small statistical model on your Mac makes every call."],
+    ["보내는 글 0", "Nothing sent", "친 글은 어디로도 보내지 않아요. 문장도, 누른 키도 저장하지 않아요.", "What you type goes nowhere. Sentences and key presses are not saved."],
+    ["하루 한 번", "Once a day", "인터넷은 새 버전이 나왔는지 볼 때만 써요.", "It goes online only to check for a new version."],
+    ["권한 요청 0", "No permissions", "손쉬운 사용이나 입력 모니터링 권한을 달라고 하지 않아요.", "It never asks for Accessibility or Input Monitoring access."],
   ];
   return (
     <section className="block local">
       <motion.div className="block-head" {...motionPresets.rise}>
-        <h2>{L("내 Mac 안에서만.", "Only on your Mac.")}</h2>
+        <h2>{L("친 글은 Mac 밖으로 안 나가요.", "What you type stays on your Mac.")}</h2>
       </motion.div>
       <ul className="facts">
         {facts.map(([bko, ben, ko, en], n) => (
@@ -355,13 +355,13 @@ function Local() {
       <motion.div className="measured" {...motionPresets.rise}>
         <p>
           <b>0.02ms</b>
-          <span>{L("단어 하나 판단하는 시간 (p95, 개발용 Apple M5)", "to decide one word (p95, on the development Apple M5)")}</span>
+          <span>{L("단어 하나를 정하는 데 걸려요 (p95, 개발용 Apple M5에서 쟀어요)", "to decide one word (p95, measured on the development Apple M5)")}</span>
         </p>
         <p>
           <b>96.8%</b>
-          <span>{L("목록에 없던 단어 3,000개를 맞힌 비율", "correct on 3,000 words held out of its word lists")}</span>
+          <span>{L("단어 목록에 없던 3,000개 중에 맞힌 비율이에요", "right on 3,000 words that are not in its word lists")}</span>
         </p>
-        <a href={MODEL}>{L("어떻게 쟀는지 보기", "How these were measured")}</a>
+        <a href={MODEL}>{L("어떻게 쟀는지 보기", "How we measured")}</a>
       </motion.div>
     </section>
   );
@@ -370,19 +370,19 @@ function Local() {
 function Install() {
   const L = useL();
   const steps: [string, string][] = [
-    ["DMG를 받아 Tavi를 Applications로 옮겨요.", "Download the DMG and move Tavi to Applications."],
+    ["DMG를 받아서 Tavi를 응용 프로그램 폴더로 옮겨요.", "Download the DMG and drag Tavi to Applications."],
     ["Tavi를 열고 「키보드 설정 열기」를 눌러요.", "Open Tavi and click Open Keyboard Settings."],
-    ["앱 안의 영상대로 + → 한국어 → Tavi → 추가.", "Follow the video in the app: + → Korean → Tavi → Add."],
+    ["앱에 나오는 영상대로 + → 한국어 → Tavi → 추가를 눌러요.", "Follow the video in the app: + → Korean → Tavi → Add."],
   ];
   return (
     <section className="block install" id="install">
       <motion.div className="install-card" {...motionPresets.rise}>
         <div className="install-head">
-          <h2>{L("설치는 세 번이면 끝.", "Three steps to install.")}</h2>
+          <h2>{L("설치는 세 단계면 끝나요.", "Three steps to install.")}</h2>
           <p className="lede">
             {L(
-              "macOS는 다른 회사 입력기를 키보드 설정에서만 추가할 수 있어서, 이 한 번만 직접 누르면 돼요. 추가하면 바로 튜토리얼로 넘어가요.",
-              "macOS only lets you add third-party input methods in Keyboard Settings, so this one step is yours. Once added, the tutorial starts.",
+              "다른 회사 입력기는 macOS 키보드 설정에서만 추가할 수 있어요. 그 한 번만 직접 눌러 주세요. 추가하면 짧은 연습 화면이 바로 열려요.",
+              "macOS only lets you add a third-party input method in Keyboard Settings, so that one click is yours. Then a short tutorial opens.",
             )}
           </p>
           <div className="hero-cta">
@@ -404,13 +404,13 @@ function Install() {
       <div className="notes">
         <p>
           {L(
-            "아직 Apple 공증 전이라 처음 열 때 막히면 시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기를 눌러 주세요.",
+            "아직 Apple 공증 전이에요. 처음 열 때 막히면 시스템 설정 → 개인정보 보호 및 보안에서 「그래도 열기」를 눌러 주세요.",
             "Tavi is not notarized yet. If macOS blocks it the first time, go to System Settings → Privacy & Security → Open Anyway.",
           )}
         </p>
         <p>
           {L(
-            "지울 때는 Tavi 앱의 설정 → 입력기 제거…를 누른 뒤 Tavi를 휴지통으로 옮기면 돼요.",
+            "지우고 싶으면 Tavi 앱 설정에서 「입력기 제거…」를 누르고 Tavi를 휴지통에 버리면 돼요.",
             "To remove it, click Settings → Remove Input Method… in the Tavi app, then move Tavi to the Trash.",
           )}
         </p>
@@ -556,12 +556,6 @@ const Root = styled.div`
   .measured a { margin-left: auto; font-size: 14px; color: var(--ink-2); text-underline-offset: 4px; }
 
   .install-card { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: clamp(32px, 5vw, 56px); border-radius: 28px; background: var(--sheet); box-shadow: var(--lift); position: relative; overflow: hidden; }
-  .install-card::before {
-    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-    background-image: radial-gradient(var(--dot) 1.1px, transparent 1.2px); background-size: 20px 20px;
-    mask-image: linear-gradient(90deg, transparent 40%, #000); -webkit-mask-image: linear-gradient(90deg, transparent 40%, #000);
-  }
-  .install-card > * { position: relative; }
   .install-head .hero-cta { justify-content: flex-start; }
   .install-steps { display: flex; flex-direction: column; gap: 10px; align-self: center; }
   .install-steps li { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 999px; background: var(--page); box-shadow: 0 0 0 1px var(--line); font-size: 15.5px; font-weight: 500; }
