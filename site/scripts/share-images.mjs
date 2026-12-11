@@ -13,9 +13,12 @@ const bar = "#5585c6";
 const cream = "#fdf9f1";
 const mark = (stem = ink) =>
   `<path fill="${stem}" d="M43.9 24.3h2.3a4.3 4.3 0 0 1 4.3 4.3v30.9c0 4 2.5 6.8 6.5 6.8h2.3a4.55 4.55 0 0 1 0 9.1h-5.8c-8.5 0-13.9-5.9-13.9-15.4V28.6a4.3 4.3 0 0 1 4.3-4.3z"/><path fill="${bar}" d="M50.5 37.2h11.2a4.35 4.35 0 0 1 0 8.7H50.5z"/>`;
-const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="23" fill="${cream}"/>${mark()}</svg>\n`;
-writeFileSync(join(site, "public/icon.svg"), iconSvg);
-const icon = `data:image/svg+xml;base64,${Buffer.from(iconSvg).toString("base64")}`;
+const appIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="23" fill="${cream}"/>${mark()}</svg>`;
+writeFileSync(
+  join(site, "public/icon.svg"),
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 64 64"><style>.s{fill:${ink}}@media (prefers-color-scheme:dark){.s{fill:#ecebe6}}</style>${mark("x").replace('fill="x"', 'class="s"')}</svg>\n`,
+);
+const icon = `data:image/svg+xml;base64,${Buffer.from(appIcon).toString("base64")}`;
 
 const font = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Apple SD Gothic Neo', Pretendard, system-ui, sans-serif`;
 const mono = `ui-monospace, 'SF Mono', Menlo, monospace`;
@@ -23,7 +26,9 @@ const base = `*{margin:0;box-sizing:border-box}html,body{width:100%;height:100%}
 const dots = (c) => `background-image:radial-gradient(${c} 1.6px, transparent 1.7px);background-size:28px 28px`;
 
 const lines = frames.lines.map((words) => words.map((w) => w.out).join(" "));
-const typing = frames.lines[1][3];
+const typing = frames.lines[1][2];
+const shown = 6;
+const before = frames.lines[1].slice(0, 2).map((w) => w.out).join(" ");
 
 const palette = {
   light: { page: "#f7f5ef", sheet: "#fffdf8", ink: "#2c2d34", ink2: "#696a72", ink3: "#a3a29d", line: "rgb(44 45 52 / .1)", dot: "rgb(44 45 52 / .12)", blue: "#3f74c2", soft: "rgb(63 116 194 / .1)", key: "#fffdf8", keyEdge: "inset 0 -2px 0 rgb(44 45 52 / .12), 0 0 0 1px rgb(44 45 52 / .12)" },
@@ -31,7 +36,7 @@ const palette = {
 };
 
 const card = (p) => {
-  const keys = [...typing.keys.slice(0, 8)]
+  const keys = [...typing.keys.slice(0, shown + 1)]
     .map((k, i, a) => `<kbd style="display:inline-grid;place-items:center;min-width:52px;height:58px;padding:0 12px;border-radius:12px;background:${i === a.length - 1 ? p.soft : p.key};color:${i === a.length - 1 ? p.blue : p.ink2};box-shadow:${p.keyEdge};font:500 27px/1 ${mono}">${k}</kbd>`)
     .join("");
   return `<body style="background:${p.page}">
@@ -39,7 +44,7 @@ const card = (p) => {
       <div style="display:flex;gap:11px;padding:24px 28px 0">${`<i style="width:16px;height:16px;border-radius:50%;background:${p.line}"></i>`.repeat(3)}</div>
       <div style="padding:64px 64px 0;font:500 50px/1.6 ${font};letter-spacing:-0.015em">
         <p style="color:${p.ink2}">${lines[0]}</p>
-        <p style="color:${p.ink}">${lines[1].split(" ").slice(0, 3).join(" ")} <span style="text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:13px;text-decoration-color:${p.blue}">${typing.frames[7]}</span><span style="display:inline-block;width:4px;height:62px;margin-left:3px;vertical-align:-11px;background:${p.blue}"></span></p>
+        <p style="color:${p.ink}">${before} <span style="text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:13px;text-decoration-color:${p.blue}">${typing.frames[shown]}</span><span style="display:inline-block;width:4px;height:62px;margin-left:3px;vertical-align:-11px;background:${p.blue}"></span></p>
       </div>
       <div style="display:flex;align-items:center;gap:18px;margin-top:44px;padding:36px 64px 0;border-top:1.5px solid ${p.line}">
         <span style="display:flex;gap:8px">${keys}</span>

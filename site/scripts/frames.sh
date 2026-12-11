@@ -43,9 +43,9 @@ SWIFT
 cd "$work"
 swift build -c release -q
 ./.build/release/Frames "so go" \
-  "sodlf 3tldp Figmafh qhkdy" \
-  "APIfmf rhclrh PRdmf dhffuTdjdy" \
-  "READMEdp deploy qkdqjqdmf wjrdjTdjdy" \
-  "Slackdmfh qhsoTdjdy"
+  "dhsmf 3tldp Figmafh qhkdy" \
+  "APIfmf ajswj rhclfrpdy" \
+  "push gkrh dusfkrgkfrpdy" \
+  "PDFvkdlf qhsofrpdy"
 cp out.json "$site/src/frames.json"
 echo "wrote site/src/frames.json"
