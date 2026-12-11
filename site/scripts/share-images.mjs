@@ -30,51 +30,33 @@ const typing = frames.lines[1][2];
 const shown = 6;
 const before = frames.lines[1].slice(0, 2).map((w) => w.out).join(" ");
 
+const serif = `Charter, 'Iowan Old Style', Georgia, AppleMyungjo, serif`;
 const palette = {
-  light: { page: "#f7f5ef", sheet: "#fffdf8", ink: "#2c2d34", ink2: "#696a72", ink3: "#a3a29d", line: "rgb(44 45 52 / .1)", dot: "rgb(44 45 52 / .12)", blue: "#3f74c2", soft: "rgb(63 116 194 / .1)", key: "#fffdf8", keyEdge: "inset 0 -2px 0 rgb(44 45 52 / .12), 0 0 0 1px rgb(44 45 52 / .12)" },
-  dark: { page: "#151519", sheet: "#1d1d22", ink: "#ecebe6", ink2: "#9c9ca3", ink3: "#64646b", line: "rgb(255 255 255 / .08)", dot: "rgb(255 255 255 / .08)", blue: "#7fa8ec", soft: "rgb(127 168 236 / .14)", key: "#26262c", keyEdge: "inset 0 -2px 0 rgb(0 0 0 / .35), 0 0 0 1px rgb(255 255 255 / .08)" },
+  light: { page: "#f5efe2", ink: "#27241d", ink2: "#5e584c", ink3: "#958c7a", blue: "#3a66b0", soft: "rgb(58 102 176 / .12)" },
+  dark: { page: "#17150f", ink: "#e7e0d0", ink2: "#a8a08f", ink3: "#6f6858", blue: "#93b2ea", soft: "rgb(147 178 234 / .16)" },
 };
+const caret = (c, h) => `<span style="display:inline-block;width:4px;height:${h}px;margin-left:4px;vertical-align:-${Math.round(h * 0.12)}px;background:${c}"></span>`;
 
 const card = (p) => {
   const keys = [...typing.keys.slice(0, shown + 1)]
-    .map((k, i, a) => `<kbd style="display:inline-grid;place-items:center;min-width:52px;height:58px;padding:0 12px;border-radius:12px;background:${i === a.length - 1 ? p.soft : p.key};color:${i === a.length - 1 ? p.blue : p.ink2};box-shadow:${p.keyEdge};font:500 27px/1 ${mono}">${k}</kbd>`)
+    .map((k, i, a) => `<span style="padding:0 4px;border-radius:5px;${i === a.length - 1 ? `background:${p.soft};color:${p.blue}` : ""}">${k}</span>`)
     .join("");
-  return `<body style="background:${p.page}">
-    <div style="position:absolute;inset:0;background:${p.sheet};border-radius:0">
-      <div style="display:flex;gap:11px;padding:24px 28px 0">${`<i style="width:16px;height:16px;border-radius:50%;background:${p.line}"></i>`.repeat(3)}</div>
-      <div style="padding:64px 64px 0;font:500 50px/1.6 ${font};letter-spacing:-0.015em">
-        <p style="color:${p.ink2}">${lines[0]}</p>
-        <p style="color:${p.ink}">${before} <span style="text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:13px;text-decoration-color:${p.blue}">${typing.frames[shown]}</span><span style="display:inline-block;width:4px;height:62px;margin-left:3px;vertical-align:-11px;background:${p.blue}"></span></p>
-      </div>
-      <div style="display:flex;align-items:center;gap:18px;margin-top:44px;padding:36px 64px 0;border-top:1.5px solid ${p.line}">
-        <span style="display:flex;gap:8px">${keys}</span>
-      </div>
-    </div>
+  return `<body style="background:${p.page};font-family:${serif};padding:110px 0 0 80px">
+    <p style="font:20px ${mono};color:${p.ink3};margin-bottom:34px">§2</p>
+    <p style="font-size:44px;line-height:1.55;color:${p.ink3}">${lines[0]}</p>
+    <p style="font-size:44px;line-height:1.55;color:${p.ink}">${before} <span style="text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:12px;text-decoration-color:${p.blue}">${typing.frames[shown]}</span>${caret(p.blue, 44)}</p>
+    <p style="margin-top:56px;font:22px ${mono};color:${p.ink3}">${keys}</p>
   </body>`;
 };
 
-const og = `<body style="background:#f7f5ef;position:relative;overflow:hidden">
-  <div style="position:absolute;inset:0;${dots("rgb(44 45 52 / .13)")};-webkit-mask-image:radial-gradient(80% 80% at 50% 50%, #000 20%, transparent 100%)"></div>
-  <div style="position:absolute;left:80px;top:72px;bottom:72px;width:520px;display:flex;flex-direction:column;justify-content:space-between">
-    <div style="display:flex;align-items:center;gap:18px">
-      <img src="${icon}" style="width:84px;height:84px;border-radius:19px;box-shadow:0 0 0 1px rgb(44 45 52 / .06),0 14px 30px -14px rgb(60 52 30 / .5)">
-      <b style="font-size:42px;letter-spacing:-0.02em;color:#2c2d34">Tavi</b>
-    </div>
-    <div>
-      <p style="font-size:66px;font-weight:700;letter-spacing:-0.04em;line-height:1.18;color:#2c2d34">한/영 키,<br>이제 안 눌러도 돼요.</p>
-      <p style="margin-top:24px;font-size:24px;color:#696a72">Tavi는 무료 macOS 입력기예요.</p>
-    </div>
+const head = frames.hero.ko.map((w) => w.out).join(" ").replace("안 ", "안<br>");
+const og = `<body style="background:#f5efe2;font-family:${serif};color:#27241d;padding:64px 80px;display:flex;flex-direction:column;justify-content:space-between">
+  <div style="display:flex;align-items:center;gap:4px;font-style:italic;font-size:30px"><svg viewBox="0 0 100 100" width="52" height="52" style="margin-left:-12px">${mark()}</svg>Tavi</div>
+  <div style="display:grid;grid-template-columns:1fr 250px;gap:40px;align-items:end">
+    <p style="font-size:92px;line-height:1.2;letter-spacing:-0.03em">${head}${caret("#3a66b0", 88)}</p>
+    <div style="font:17px/1.7 ${mono};color:#958c7a;padding-bottom:18px">누른 키<br><span style="color:#5e584c">${frames.hero.ko.map((w) => w.keys).join(" ")}</span></div>
   </div>
-  <div style="position:absolute;right:64px;top:150px;width:520px;padding:34px 38px;border-radius:26px;background:#fffdf8;box-shadow:0 0 0 1px rgb(44 45 52 / .07),0 30px 60px -30px rgb(60 52 30 / .35);display:flex;flex-direction:column;gap:26px">
-    ${[
-      ["dkssudgktpdy", "안녕하세요"],
-      ["APIfmf", "API를"],
-      ["Figmafh", "Figma로"],
-      ["3ro", "3개"],
-    ]
-      .map(([k, o]) => `<div style="display:flex;align-items:baseline;gap:18px"><span style="flex:none;font:500 22px ${mono};color:#a3a29d;width:196px">${k}</span><span style="font-size:22px;color:#5585c6">→</span><b style="white-space:nowrap;font-size:34px;font-weight:600;color:#2c2d34;letter-spacing:-0.01em">${o}</b></div>`)
-      .join("")}
-  </div>
+  <p style="font-size:26px;color:#5e584c">Tavi는 한국어와 영어를 한 번에 치게 해 주는 무료 macOS 입력기예요.</p>
 </body>`;
 
 const tmp = mkdtempSync(join(tmpdir(), "tavi-site-"));

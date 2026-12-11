@@ -1,13 +1,13 @@
-import { motion, useScroll, useTransform } from "motion/react";
-import { useState } from "react";
+import { motion } from "motion/react";
+import { useState, type ReactNode } from "react";
 import styled, { createGlobalStyle, useTheme } from "styled-components";
 
-import { Link, SiteFooter, ease, fonts, motionPresets, usePrefs } from "@axolotl/kit";
+import { Link, SiteFooter, ease, motionPresets, usePrefs } from "@axolotl/kit";
 
-import { tavi, taviCss } from "./design";
+import { serif, tavi, taviCss } from "./design";
 import data from "./frames.json";
 import { Mark } from "./Mark";
-import { Typing } from "./Typing";
+import { Keys, useTyped, type Word } from "./Typed";
 
 const GITHUB = "https://github.com/3x-haust/tavi";
 const DOWNLOAD = `${GITHUB}/releases/latest`;
@@ -18,6 +18,9 @@ function useL() {
   return <T,>(ko: T, en: T) => (lang === "ko" ? ko : en);
 }
 
+const heroKo = [data.hero.ko as Word[]];
+const heroEn = [data.hero.en as Word[]];
+const lines = data.lines as Word[][];
 const toggles = data.toggles as [string, string, string][];
 
 const changes: [string, string][] = [
@@ -30,7 +33,7 @@ const changes: [string, string][] = [
 
 const keeps: [string, [string, string]][] = [
   ["deploy", ["영어 단어", "English word"]],
-  ["4th · 5km · 3px", ["순서와 단위", "Ordinals and units"]],
+  ["4th · 5km · 3px", ["순서와 단위", "Ordinals, units"]],
   ["README.md", ["파일 이름", "File name"]],
   ["github.com/3x-haust", ["주소", "URL"]],
   ["goTo", ["코드", "Code"]],
@@ -49,11 +52,23 @@ export function TaviHome() {
       <a className="skip" href="#main">
         {L("본문 바로가기", "Skip to content")}
       </a>
-      <Top />
+      <header className="head">
+        <Link className="head-brand" href="/tavi" aria-label="Tavi">
+          <Mark className="head-mark" />
+          Tavi
+        </Link>
+        <nav className="head-nav" aria-label={L("사이트", "Site")}>
+          <a href="#install">{L("설치", "Install")}</a>
+          <a href={GITHUB}>GitHub</a>
+          <button type="button" lang={other} onClick={() => setLang(other)}>
+            {lang === "ko" ? "English" : "한국어"}
+          </button>
+        </nav>
+      </header>
       <main id="main">
-        <Hero />
-        <Keys />
-        <Rules />
+        <Hero key={lang} />
+        <Keys1 />
+        <Mixed />
         <Learn />
         <Local />
         <Install />
@@ -64,7 +79,7 @@ export function TaviHome() {
         brand={
           <Link className="foot-brand" href="/tavi" aria-label="Tavi">
             <Mark className="foot-mark" />
-            <span>Tavi</span>
+            Tavi
           </Link>
         }
         line={L("Tavi는 한국어와 영어를 한 번에 치게 해 주는 macOS 입력기예요.", "A macOS input method for people who write Korean and English together.")}
@@ -84,249 +99,264 @@ export function TaviHome() {
   );
 }
 
-function Top() {
-  const L = useL();
-  const lang = usePrefs((s) => s.lang);
-  const setLang = usePrefs((s) => s.setLang);
-  const other = lang === "ko" ? "en" : "ko";
-  const { scrollY } = useScroll();
-  const edge = useTransform(scrollY, [0, 80], [0, 1]);
+function Row({ no, note, children, className }: { no?: ReactNode; note?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <header className="top">
-      <motion.span className="top-edge" style={{ opacity: edge }} aria-hidden="true" />
-      <div className="top-in">
-        <Link className="brand" href="/tavi" aria-label="Tavi">
-          <Mark className="brand-mark" />
-          <span>Tavi</span>
-        </Link>
-        <nav className="nav" aria-label={L("사이트", "Site")}>
-          <a className="nav-link nav-hide" href="#install">
-            {L("설치", "Install")}
-          </a>
-          <a className="nav-link nav-hide" href={GITHUB}>
-            GitHub
-          </a>
-          <button type="button" className="nav-link" lang={other} onClick={() => setLang(other)}>
-            {lang === "ko" ? "EN" : "한국어"}
-          </button>
-          <a className="btn btn-sm" href={DOWNLOAD}>
-            {L("받기", "Get Tavi")}
-          </a>
-        </nav>
-      </div>
-    </header>
+    <div className={`row${className ? ` ${className}` : ""}`}>
+      <div className="row-no">{no}</div>
+      <div className="row-text">{children}</div>
+      <aside className="row-note">{note}</aside>
+    </div>
   );
 }
 
 function Hero() {
   const L = useL();
+  const lang = usePrefs((s) => s.lang);
+  const t = useTyped(lang === "ko" ? heroKo : heroEn, { loop: false, hold: 0 });
+  const final = t.finals[0];
   return (
-    <section className="hero">
-      <div className="hero-dots" aria-hidden="true" />
-      <motion.div className="hero-icon" {...motionPresets.enter(0)}>
-        <Mark />
-      </motion.div>
-      <motion.h1 {...motionPresets.enter(1)}>
-        {L(
-          <>
-            한/영 키,
-            <br />
-            이제 안 눌러도 돼요.
-          </>,
-          <>
-            Stop reaching for
-            <br />
-            the language key.
-          </>,
-        )}
-      </motion.h1>
-      <motion.p className="hero-sub" {...motionPresets.enter(2)}>
-        {L(
-          "Tavi는 한국어와 영어를 한 번에 치게 해 주는 macOS 입력기예요. 그냥 치면 단어마다 알아서 맞춰요.",
-          "Tavi is a macOS input method for people who write Korean and English together. You just type, and each word comes out right.",
-        )}
-      </motion.p>
-      <motion.div className="hero-cta" {...motionPresets.enter(3)}>
-        <a className="btn btn-lg" href={DOWNLOAD}>
-          <svg className="btn-ico" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M8 2.5v8m0 0L4.8 7.3M8 10.5l3.2-3.2M3 13.5h10" />
-          </svg>
-          {L("Tavi 받기", "Download Tavi")}
-        </a>
-        <span className="hero-meta">{L("macOS 14 이상 · 무료 · MIT", "macOS 14+ · Free · MIT")}</span>
-      </motion.div>
-      <motion.div className="hero-demo" {...motionPresets.enter(4)}>
-        <Typing label={L("Tavi로 친 문장:", "Sentences typed with Tavi:")} keysLabel={L("누른 키", "Keys")} />
-        <p className="hero-note">
+    <section className="hero" aria-labelledby="hero-title">
+      <div className="hero-head" ref={t.ref}>
+        <h1 id="hero-title" className="hero-title">
+          <span className="ghost" aria-hidden="true">
+            {final}
+          </span>
+          <span className="sr">{final}</span>
+          <span className="live" aria-hidden="true">
+            {t.step.done}
+            {t.step.marked && <span className="marked">{t.step.marked}</span>}
+            <span className="caret" />
+          </span>
+        </h1>
+      </div>
+      <Row
+        note={
+          <div className="hero-note" aria-hidden={!t.finished ? true : undefined}>
+            <p className="note-label">{L("누른 키", "Keys pressed")}</p>
+            <p className="note-keys">{t.finished ? <span className="keyrun">{t.step.keys || data.hero[lang].map((w) => w.keys).join(" ")}</span> : <Keys keys={t.step.keys} space={t.step.space} />}</p>
+            <p className="note-small">
+              {L("같은 키를 Tavi에 그대로 넣었을 때 나온 글자예요.", "Every letter above is what Tavi showed for these keys.")}
+            </p>
+            {t.finished && !t.reduce && (
+              <button type="button" className="note-link" onClick={t.replay}>
+                {L("다시 쳐 보기", "Type it again")}
+              </button>
+            )}
+          </div>
+        }
+      >
+        <motion.p className="hero-line" {...motionPresets.enter(2)}>
           {L(
-            "같은 키를 Tavi에 그대로 넣었을 때 화면에 나온 모습이에요. 밑줄 친 단어는 아직 치고 있는 단어예요.",
-            "This is exactly what Tavi showed for these keys. The underlined word is still being typed.",
+            "Tavi는 한국어와 영어를 한 번에 치게 해 주는 macOS 입력기예요. 그냥 치면 단어마다 알아서 맞춰요.",
+            "Tavi is a macOS input method for people who write Korean and English together. You just type, and each word comes out right.",
           )}
-        </p>
-      </motion.div>
+        </motion.p>
+        <motion.p className="hero-get" {...motionPresets.enter(3)}>
+          <a href={DOWNLOAD}>{L("Tavi 내려받기", "Download Tavi")} →</a>
+          <span>{L("macOS 14 이상 · 무료 · MIT", "macOS 14+ · free · MIT")}</span>
+        </motion.p>
+      </Row>
     </section>
   );
 }
 
-function Keys() {
+function Keys1() {
   const L = useL();
   const [on, setOn] = useState<boolean[]>(toggles.map(() => false));
-  const rows: [string[], string, string][] = [
-    [[L("그냥 치기", "Typing")], "한국어인지 영어인지 단어마다 Tavi가 정해요.", "Tavi picks Korean or English for each word."],
-    [[L("한/영 키", "Switch key")], "Tavi가 틀렸으면 한 번 눌러요. 치고 있던 단어만 바뀌어요.", "If Tavi guessed wrong, press it once. Only the word you are typing changes."],
-    [["Space"], "단어를 확정하고 한 칸 띄어요.", "Locks in the word and adds a space."],
-    [["Enter"], "단어를 확정하고 바로 보내요. 두 번 안 눌러도 돼요.", "Locks in the word and sends it. One press is enough."],
-    [["Esc"], "단어를 확정하고 Esc는 앱으로 넘겨요. vim에서도 똑같아요.", "Locks in the word and hands Esc to the app, so vim works as usual."],
+  const flip = (n: number) => setOn((v) => v.map((x, i) => (i === n ? !x : x)));
+  const word = (n: number) => (
+    <motion.span key={`${n}-${on[n]}`} className="inline-word" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, ease }}>
+      {on[n] ? toggles[n][2] : toggles[n][1]}
+    </motion.span>
+  );
+  const key = (n: number) => (
+    <button type="button" className="inline-key" aria-pressed={on[n]} onClick={() => flip(n)} aria-label={L(`${toggles[n][0]}에서 한영 키 누르기`, `Press the switch key on ${toggles[n][0]}`)}>
+      {L("한영", "⇄")}
+    </button>
+  );
+  const rows: [string, string, string][] = [
+    [L("그냥 치기", "Typing"), "한국어인지 영어인지 단어마다 Tavi가 정해요.", "Tavi picks Korean or English for each word."],
+    [L("한영 키", "Switch key"), "Tavi가 틀렸으면 한 번 눌러요. 치고 있던 단어만 바뀌어요.", "If Tavi guessed wrong, press it once. Only the word you are typing changes."],
+    ["Space", "단어를 확정하고 한 칸 띄어요.", "Locks in the word and adds a space."],
+    ["Enter", "단어를 확정하고 바로 보내요. 두 번 안 눌러도 돼요.", "Locks in the word and sends it. One press is enough."],
+    ["Esc", "단어를 확정하고 Esc는 앱으로 넘겨요. vim에서도 똑같아요.", "Locks in the word and hands Esc to the app, so vim works as usual."],
   ];
   return (
-    <section className="block keys-block">
-      <motion.div className="block-head" {...motionPresets.rise}>
-        <h2>{L("누르던 키 그대로 써요.", "Your keys stay where they are.")}</h2>
-        <p className="lede">
+    <section className="chapter">
+      <Row no="§1" note={L("Caps Lock, fn, ⌃Space 무엇이든 그대로예요.", "Caps Lock, fn or ⌃Space. Whichever you use.")}>
+        <motion.h2 {...motionPresets.rise}>{L("누르던 키 그대로 써요.", "Your keys stay where they are.")}</motion.h2>
+        <p className="body">
           {L(
-            "Caps Lock이든 fn이든 ⌃Space든, 한/영을 바꾸던 키를 그대로 써요. 치고 있는 단어가 있으면 그 단어를 바꾸고, 없으면 예전처럼 입력 소스를 바꿔요.",
-            "Caps Lock, fn or Control-Space: keep the key you already use to switch. Mid-word, it flips that word. Otherwise it switches the input source as before.",
+            "한영을 바꾸던 키를 그대로 써요. 치고 있는 단어가 있으면 그 단어를 바꾸고, 없으면 예전처럼 입력 소스를 바꿔요.",
+            "Keep the key you already use to switch. Mid-word, it flips that word. Otherwise it switches the input source as before.",
           )}
         </p>
-      </motion.div>
-      <div className="keys-grid">
-        <ul className="key-list">
-          {rows.map(([caps, ko, en], n) => (
-            <motion.li key={n} {...motionPresets.item(n)}>
-              <span className="caps">
-                {n === 0 ? (
-                  <b className="plain">{caps[0]}</b>
-                ) : (
-                  caps.map((c) => <kbd key={c}>{c}</kbd>)
-                )}
-              </span>
-              <span>{L(ko, en)}</span>
-            </motion.li>
-          ))}
-        </ul>
-        <motion.div className="flip" {...motionPresets.rise}>
-          <p className="flip-title">{L("눌러 보세요", "Try it")}</p>
-          <div className="flip-rows">
-            {toggles.map(([keys, auto, ko], n) => (
-              <div className="flip-row" key={keys}>
-                <span className="flip-word">
-                  <motion.span key={String(on[n])} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease }}>
-                    {on[n] ? ko : auto}
-                  </motion.span>
-                </span>
-                <button
-                  type="button"
-                  className="flip-key"
-                  aria-pressed={on[n]}
-                  aria-label={L(`${keys}: 한/영 키 누르기`, `${keys}: press the switch key`)}
-                  onClick={() => setOn((v) => v.map((x, i) => (i === n ? !x : x)))}
-                >
-                  {L("한/영", "⇄")}
-                </button>
-              </div>
-            ))}
-          </div>
-          <p className="flip-note">
-            {L(
-              "so나 go는 영어 단어라서 그대로 둬요. 내나 해를 치려던 거면 한/영 키를 한 번 누르면 돼요.",
-              "so and go are English words, so Tavi leaves them. If you meant 내 or 해, press the switch key once.",
-            )}
+      </Row>
+      <Row
+        note={
+          <p className="note-small">
+            {L("눌러 보세요. 바뀌는 글자도 엔진에서 나온 그대로예요.", "Press it. The swap is the engine's own result too.")}
           </p>
-        </motion.div>
-      </div>
+        }
+      >
+        <p className="body try">
+          {L(
+            <>
+              so나 go는 영어 단어라서 Tavi가 그대로 둬요. 내나 해를 치려던 거면 한영 키를 한 번 누르면 돼요. 직접 눌러 보세요.{" "}
+              <span className="try-words">
+                {word(0)}
+                {key(0)} {word(1)}
+                {key(1)}
+              </span>
+            </>,
+            <>
+              so and go are English words, so Tavi leaves them. If you meant 내 or 해, press the switch key once. Try it.{" "}
+              <span className="try-words">
+                {word(0)}
+                {key(0)} {word(1)}
+                {key(1)}
+              </span>
+            </>,
+          )}
+        </p>
+      </Row>
+      <Row>
+        <table className="book-table">
+          <thead>
+            <tr>
+              <th scope="col">{L("키", "Key")}</th>
+              <th scope="col">{L("하는 일", "What it does")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([k, ko, en]) => (
+              <tr key={k}>
+                <th scope="row">{k}</th>
+                <td>{L(ko, en)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Row>
     </section>
   );
 }
 
-function Rules() {
+function Mixed() {
   const L = useL();
+  const t = useTyped(lines, { loop: true, hold: 1600 });
+  const shown = t.reduce ? t.finals : t.finals.slice(0, t.step.line);
   return (
-    <section className="block">
-      <motion.div className="block-head" {...motionPresets.rise}>
-        <h2>{L("API를, PDF파일도 멈추지 않고 쳐요.", "Mixed words come out right.")}</h2>
-        <p className="lede">
+    <section className="chapter">
+      <Row no="§2">
+        <motion.h2 {...motionPresets.rise}>{L("API를, PDF파일도 멈추지 않고 쳐요.", "Mixed words come out right.")}</motion.h2>
+        <p className="body">
           {L(
             "영어 뒤에 붙는 조사, 숫자 뒤에 붙는 단위도 알아서 나눠요. 파일 이름이나 주소, 코드는 친 그대로 둬요.",
             "Tavi splits an English word from the Korean ending after it, and a number from its counter. File names, URLs and code stay exactly as you typed them.",
           )}
         </p>
-      </motion.div>
-      <div className="rules">
-        <motion.div className="rule" {...motionPresets.item(0)}>
-          <p className="rule-title">{L("이렇게 바꿔요", "Converted")}</p>
-          <ul>
-            {changes.map(([k, out]) => (
-              <li key={k}>
-                <code>{k}</code>
-                <span className="arrow" aria-hidden="true">
-                  →
-                </span>
-                <b>{out}</b>
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-        <motion.div className="rule" {...motionPresets.item(1)}>
-          <p className="rule-title">{L("그대로 둬요", "Left as typed")}</p>
-          <ul>
-            {keeps.map(([k, label]) => (
-              <li key={k}>
-                <code>{k}</code>
-                <span className="why">{L(...label)}</span>
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-      </div>
+      </Row>
+      <Row
+        note={
+          !t.reduce && (
+            <div aria-hidden="true">
+              <p className="note-label">{L("누른 키", "Keys pressed")}</p>
+              <p className="note-keys">
+                <Keys keys={t.step.keys} space={t.step.space} />
+              </p>
+            </div>
+          )
+        }
+      >
+        <div className="manuscript" ref={t.ref} aria-label={t.finals.join(" / ")} role="img">
+          {shown.map((s, n) => (
+            <p key={n} className="ms-line ms-done">
+              {s}
+            </p>
+          ))}
+          {!t.reduce && (
+            <p className="ms-line">
+              {t.step.done}
+              {t.step.marked && <span className="marked">{t.step.marked}</span>}
+              <span className="caret" />
+            </p>
+          )}
+        </div>
+      </Row>
+      <Row>
+        <div className="leaders">
+          <div>
+            <p className="leaders-title">{L("이렇게 바꿔요", "Converted")}</p>
+            <ul>
+              {changes.map(([k, out]) => (
+                <li key={k}>
+                  <code>{k}</code>
+                  <i aria-hidden="true" />
+                  <span>{out}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="leaders-title">{L("그대로 둬요", "Left as typed")}</p>
+            <ul>
+              {keeps.map(([k, label]) => (
+                <li key={k}>
+                  <code>{k}</code>
+                  <i aria-hidden="true" />
+                  <span className="dim">{L(...label)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Row>
     </section>
   );
 }
 
 function Learn() {
   const L = useL();
-  const steps: [string, string][] = [
-    ["보고만 있어요", "Watching"],
-    ["아직 보고만 있어요", "Still watching"],
-    ["이제 이렇게 써요", "From now on, your spelling"],
-  ];
   return (
-    <section className="block learn">
-      <motion.div className="block-head" {...motionPresets.rise}>
-        <h2>{L("내 닉네임은 세 번이면 외워요.", "Three times, and it knows your spelling.")}</h2>
-        <p className="lede">
+    <section className="chapter">
+      <Row
+        no="§3"
+        note={
+          <ol className="tally">
+            <li>
+              <b>I</b> {L("한 번째: 보고만 있어요", "Once: watching")}
+            </li>
+            <li>
+              <b>II</b> {L("두 번째: 아직 보고만 있어요", "Twice: still watching")}
+            </li>
+            <li className="on">
+              <b>III</b> {L("세 번째: 이제 이렇게 써요", "Three times: it's yours")}
+            </li>
+          </ol>
+        }
+      >
+        <motion.h2 {...motionPresets.rise}>{L("내 닉네임은 세 번이면 외워요.", "Three times, and it knows your spelling.")}</motion.h2>
+        <p className="body">
           {L(
             "같은 표기로 세 번 확정하면 그다음부터 그렇게 써요. 3Xhaust처럼 대소문자가 섞여도 친 그대로 기억해요. 대소문자를 마음대로 바꾸지는 않아요.",
             "Confirm the same spelling three times and Tavi uses it from then on. Mixed case like 3Xhaust stays exactly as you typed it. It never changes case on its own.",
           )}
         </p>
-      </motion.div>
-      <div className="learn-row">
-        {steps.map(([ko, en], n) => (
-          <motion.div key={n} className={`learn-step${n === 2 ? " learned" : ""}`} {...motionPresets.item(n)}>
-            <span className="count">{n + 1}</span>
-            <span className="dots" aria-hidden="true">
-              {[0, 1, 2].map((d) => (
-                <i key={d} className={d <= n ? "on" : undefined} />
-              ))}
-            </span>
-            <span className="learn-text">{L(ko, en)}</span>
-          </motion.div>
-        ))}
-      </div>
-      <motion.p className="learn-after" {...motionPresets.rise}>
-        <code>dkssud3xhaust</code>
-        <span className="arrow" aria-hidden="true">
-          →
-        </span>
-        <b>안녕3Xhaust</b>
-        <span className="why">{L("배운 뒤", "after learning")}</span>
-      </motion.p>
-      <p className="small">
-        {L(
-          "외운 단어는 Tavi 앱의 「내 단어」에서 보고 고치고 지울 수 있어요. 자주 쓴 표기가 먼저 나와요.",
-          "Learned words are in My words in the Tavi app, where you can edit or delete them. The spelling you use most wins.",
-        )}
-      </p>
+      </Row>
+      <Row note={<p className="note-small">{L("세 번 확정한 뒤에 친 결과예요.", "After confirming it three times.")}</p>}>
+        <p className="display-line">
+          <code>dkssud3xhaust</code>
+          <span className="arrow">→</span>
+          <span>안녕3Xhaust</span>
+        </p>
+        <p className="body small">
+          {L(
+            "외운 단어는 Tavi 앱의 「내 단어」에서 보고 고치고 지울 수 있어요. 자주 쓴 표기가 먼저 나와요.",
+            "Learned words are in My words in the Tavi app, where you can edit or delete them. The spelling you use most wins.",
+          )}
+        </p>
+      </Row>
     </section>
   );
 }
@@ -340,29 +370,31 @@ function Local() {
     ["권한 요청 0", "No permissions", "손쉬운 사용이나 입력 모니터링 권한을 달라고 하지 않아요.", "It never asks for Accessibility or Input Monitoring access."],
   ];
   return (
-    <section className="block local">
-      <motion.div className="block-head" {...motionPresets.rise}>
-        <h2>{L("친 글은 Mac 밖으로 안 나가요.", "What you type stays on your Mac.")}</h2>
-      </motion.div>
-      <ul className="facts">
-        {facts.map(([bko, ben, ko, en], n) => (
-          <motion.li key={n} {...motionPresets.item(n)}>
-            <b>{L(bko, ben)}</b>
-            <span>{L(ko, en)}</span>
-          </motion.li>
-        ))}
-      </ul>
-      <motion.div className="measured" {...motionPresets.rise}>
-        <p>
-          <b>0.02ms</b>
-          <span>{L("단어 하나를 정하는 데 걸려요 (p95, 개발용 Apple M5에서 쟀어요)", "to decide one word (p95, measured on the development Apple M5)")}</span>
-        </p>
-        <p>
-          <b>96.8%</b>
-          <span>{L("단어 목록에 없던 3,000개 중에 맞힌 비율이에요", "right on 3,000 words that are not in its word lists")}</span>
-        </p>
-        <a href={MODEL}>{L("어떻게 쟀는지 보기", "How we measured")}</a>
-      </motion.div>
+    <section className="chapter">
+      <Row no="§4">
+        <motion.h2 {...motionPresets.rise}>{L("친 글은 Mac 밖으로 안 나가요.", "What you type stays on your Mac.")}</motion.h2>
+      </Row>
+      {facts.map(([bko, ben, ko, en], n) => (
+        <Row key={n} className="fact" note={<p className="note-figure">{L(bko, ben)}</p>}>
+          <p className="body">
+            {L(ko, en)}
+            {n === 0 && <sup>1</sup>}
+          </p>
+        </Row>
+      ))}
+      <Row>
+        <ol className="footnotes">
+          <li>
+            <span>
+            {L(
+              "단어 하나를 정하는 데 0.02ms 걸려요 (p95, 개발용 Apple M5에서 쟀어요). 단어 목록에 없던 3,000개 중에 96.8%를 맞혔어요.",
+              "It takes 0.02ms to decide one word (p95, measured on the development Apple M5). It got 96.8% right on 3,000 words that are not in its word lists.",
+            )}{" "}
+            <a href={MODEL}>{L("어떻게 쟀는지 보기", "How we measured")}</a>
+            </span>
+          </li>
+        </ol>
+      </Row>
     </section>
   );
 }
@@ -375,46 +407,42 @@ function Install() {
     ["앱에 나오는 영상대로 + → 한국어 → Tavi → 추가를 눌러요.", "Follow the video in the app: + → Korean → Tavi → Add."],
   ];
   return (
-    <section className="block install" id="install">
-      <motion.div className="install-card" {...motionPresets.rise}>
-        <div className="install-head">
-          <h2>{L("설치는 세 단계면 끝나요.", "Three steps to install.")}</h2>
-          <p className="lede">
-            {L(
-              "다른 회사 입력기는 macOS 키보드 설정에서만 추가할 수 있어요. 그 한 번만 직접 눌러 주세요. 추가하면 짧은 연습 화면이 바로 열려요.",
-              "macOS only lets you add a third-party input method in Keyboard Settings, so that one click is yours. Then a short tutorial opens.",
-            )}
-          </p>
-          <div className="hero-cta">
-            <a className="btn btn-lg" href={DOWNLOAD}>
-              {L("Tavi 받기", "Download Tavi")}
-            </a>
-            <span className="hero-meta">{L("macOS 14 이상", "macOS 14 or later")}</span>
-          </div>
-        </div>
-        <ol className="install-steps">
+    <section className="chapter" id="install">
+      <Row no="§5" note={L("macOS 14 이상에서 돌아가요.", "Runs on macOS 14 or later.")}>
+        <motion.h2 {...motionPresets.rise}>{L("설치는 세 단계면 끝나요.", "Three steps to install.")}</motion.h2>
+        <p className="body">
+          {L(
+            "다른 회사 입력기는 macOS 키보드 설정에서만 추가할 수 있어요. 그 한 번만 직접 눌러 주세요. 추가하면 짧은 연습 화면이 바로 열려요.",
+            "macOS only lets you add a third-party input method in Keyboard Settings, so that one click is yours. Then a short tutorial opens.",
+          )}
+        </p>
+      </Row>
+      <Row>
+        <ol className="steps">
           {steps.map(([ko, en], n) => (
-            <motion.li key={n} {...motionPresets.item(n)}>
-              <span className="num">{n + 1}</span>
-              <span>{L(ko, en)}</span>
-            </motion.li>
+            <li key={n}>{L(ko, en)}</li>
           ))}
         </ol>
-      </motion.div>
-      <div className="notes">
-        <p>
-          {L(
-            "아직 Apple 공증 전이에요. 처음 열 때 막히면 시스템 설정 → 개인정보 보호 및 보안에서 「그래도 열기」를 눌러 주세요.",
-            "Tavi is not notarized yet. If macOS blocks it the first time, go to System Settings → Privacy & Security → Open Anyway.",
-          )}
+        <p className="hero-get">
+          <a href={DOWNLOAD}>{L("Tavi 내려받기", "Download Tavi")} →</a>
         </p>
-        <p>
-          {L(
-            "지우고 싶으면 Tavi 앱 설정에서 「입력기 제거…」를 누르고 Tavi를 휴지통에 버리면 돼요.",
-            "To remove it, click Settings → Remove Input Method… in the Tavi app, then move Tavi to the Trash.",
-          )}
-        </p>
-      </div>
+      </Row>
+      <Row>
+        <ol className="footnotes plain">
+          <li>
+            {L(
+              "아직 Apple 공증 전이에요. 처음 열 때 막히면 시스템 설정 → 개인정보 보호 및 보안에서 「그래도 열기」를 눌러 주세요.",
+              "Tavi is not notarized yet. If macOS blocks it the first time, go to System Settings → Privacy & Security → Open Anyway.",
+            )}
+          </li>
+          <li>
+            {L(
+              "지우고 싶으면 Tavi 앱 설정에서 「입력기 제거…」를 누르고 Tavi를 휴지통에 버리면 돼요.",
+              "To remove it, click Settings → Remove Input Method… in the Tavi app, then move Tavi to the Trash.",
+            )}
+          </li>
+        </ol>
+      </Row>
     </section>
   );
 }
@@ -424,7 +452,7 @@ const PageStyle = createGlobalStyle<{ $scheme: "light" | "dark"; $lang: "ko" | "
   html body {
     background: ${(p) => tavi[p.$scheme].page};
     color: ${(p) => tavi[p.$scheme].ink};
-    font: 16px/1.6 ${fonts.text};
+    font: 18px/1.7 ${serif};
     word-break: ${(p) => (p.$lang === "ko" ? "keep-all" : "normal")};
     overflow-wrap: ${(p) => (p.$lang === "ko" ? "anywhere" : "normal")};
   }
@@ -434,156 +462,147 @@ const Root = styled.div`
   ${taviCss}
 
   color: var(--ink);
-  font: 16px/1.6 var(--font);
+  font: 18px/1.7 var(--serif);
   -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
 
-  h1, h2, h3 { margin: 0; font-weight: 650; text-wrap: balance; }
-  p { margin: 0; text-wrap: pretty; }
+  h1, h2 { margin: 0; font-weight: 400; }
+  p { margin: 0; }
   ul, ol { margin: 0; padding: 0; list-style: none; }
   code { font-family: var(--mono); }
-  a { color: inherit; }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 8px; }
-  kbd {
-    display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 10px;
-    border-radius: 8px; background: var(--key); box-shadow: var(--key-edge);
-    font: 500 13.5px/1 var(--font); color: var(--ink); white-space: nowrap;
-  }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+  a:hover { color: var(--blue); }
+  a:focus-visible, button:focus-visible { outline: 1.5px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+  button { font: inherit; color: inherit; }
 
-  .skip { position: absolute; left: -999px; top: 8px; z-index: 30; padding: 8px 12px; border-radius: 8px; background: var(--ink); color: var(--page); }
+  .skip { position: absolute; left: -999px; top: 8px; z-index: 30; padding: 8px 12px; background: var(--ink); color: var(--page); }
   .skip:focus { left: 8px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--page) 82%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
-  .top-edge { position: absolute; inset: auto 0 0; height: 1px; background: var(--line); }
-  .top-in { display: flex; align-items: center; justify-content: space-between; max-width: 1120px; height: 60px; margin: 0 auto; padding: 0 24px; }
-  .brand { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 650; letter-spacing: -0.02em; text-decoration: none; }
-  .brand-mark { width: 34px; height: 34px; margin-left: -8px; }
-  .nav { display: flex; align-items: center; gap: 2px; }
-  .nav-link { padding: 6px 11px; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 14.5px; color: var(--ink-2); text-decoration: none; cursor: pointer; }
-  .nav-link:hover { background: var(--panel); color: var(--ink); }
+  .head { display: flex; align-items: baseline; justify-content: space-between; max-width: 1180px; margin: 0 auto; padding: 30px 40px 0; font-size: 15px; color: var(--ink-2); }
+  .head-brand { display: inline-flex; align-items: center; gap: 2px; color: var(--ink); text-decoration: none; font-style: italic; font-size: 19px; }
+  .head-mark { width: 28px; height: 28px; margin: -6px 0 -6px -8px; }
+  .head-nav { display: flex; gap: 26px; }
+  .head-nav a, .head-nav button { padding: 0; border: 0; background: none; cursor: pointer; text-decoration: none; color: var(--ink-2); }
+  .head-nav a:hover, .head-nav button:hover { color: var(--ink); text-decoration: underline; }
 
-  .btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 20px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: filter 0.15s, transform 0.15s; }
-  &[data-scheme="dark"] .btn { color: #0f1420; }
-  .btn:hover { filter: brightness(1.07); }
-  .btn:active { transform: translateY(1px); }
-  .btn-sm { height: 34px; margin-left: 8px; padding: 0 15px; font-size: 14px; }
-  .btn-lg { height: 50px; padding: 0 24px; font-size: 16.5px; }
-  .btn-ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .row { display: grid; grid-template-columns: 96px minmax(0, 620px) 230px; column-gap: 56px; justify-content: center; max-width: 1180px; margin: 0 auto; padding: 0 40px; }
+  .row-no { padding-top: 0.55em; font: 13px/1 var(--mono); color: var(--ink-3); text-align: right; }
+  .row-note { padding-top: 0.35em; font: 12.5px/1.65 var(--mono); color: var(--ink-3); word-break: normal; }
+  .row + .row { margin-top: 36px; }
 
-  main { overflow: clip; }
+  .hero { padding: clamp(80px, 13vh, 150px) 0 clamp(72px, 10vw, 128px); }
+  .hero-head { max-width: 1180px; margin: 0 auto 48px; padding: 0 40px; }
+  .hero-title { display: grid; max-width: 1040px; margin: 0 auto; font-size: clamp(50px, 8.4vw, 124px); line-height: 1.12; letter-spacing: -0.02em; }
+  &[data-lang="ko"] .hero-title { letter-spacing: -0.03em; line-height: 1.22; }
+  .ghost, .live { grid-area: 1 / 1; }
+  .ghost { visibility: hidden; }
+  .marked { text-decoration: underline; text-decoration-color: var(--blue); text-decoration-thickness: 0.045em; text-underline-offset: 0.14em; }
+  .caret { display: inline-block; width: 0.06em; min-width: 2px; height: 0.92em; margin-left: 0.04em; vertical-align: -0.1em; background: var(--blue); animation: tavi-blink 1.1s steps(1) infinite; }
+  @keyframes tavi-blink { 50% { opacity: 0; } }
+  .hero-line { font-size: 22px; line-height: 1.6; color: var(--ink-2); max-width: 30em; }
+  .hero-get { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin-top: 26px; font-size: 20px; }
+  .hero-get a { color: var(--blue); }
+  .hero-get span { font: 13px var(--mono); color: var(--ink-3); }
 
-  .hero { position: relative; padding: clamp(56px, 8vw, 104px) 24px clamp(72px, 9vw, 120px); text-align: center; }
-  .hero-dots {
-    position: absolute; inset: 0; z-index: -1;
-    background-image: radial-gradient(var(--dot) 1.2px, transparent 1.3px);
-    background-size: 22px 22px;
-    mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 100%);
-    -webkit-mask-image: radial-gradient(70% 60% at 50% 40%, #000 30%, transparent 100%);
+  .note-label { margin-bottom: 8px; }
+  .note-keys { min-height: 3.6em; color: var(--ink-2); }
+  .keyrun { display: inline-flex; flex-wrap: wrap; gap: 1px 2px; font: 13px/1.6 var(--mono); }
+  .k { padding: 0 2px; border-radius: 3px; transition: background 0.12s, color 0.12s; }
+  .k.hit { background: var(--blue-soft); color: var(--blue); }
+  .k.sp { margin-left: 4px; color: var(--ink-3); }
+  .note-small { margin-top: 10px; }
+  .row-note > .note-small:first-child { margin-top: 0; }
+  .note-link { margin-top: 10px; padding: 0; border: 0; background: none; font: inherit; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+  .chapter { padding: clamp(64px, 8vw, 112px) 0; }
+  .chapter + .chapter { padding-top: 0; }
+  .chapter + .chapter::before { content: ""; display: block; max-width: 1058px; margin: 0 auto clamp(64px, 8vw, 112px); border-top: 1px solid var(--line); }
+  @media (max-width: 1140px) { .chapter + .chapter::before { margin-left: 40px; margin-right: 40px; } }
+  @media (max-width: 860px) { .chapter + .chapter::before { margin-left: 24px; margin-right: 24px; } }
+  .chapter h2 { font-size: clamp(32px, 3.6vw, 46px); line-height: 1.22; letter-spacing: -0.02em; margin-bottom: 22px; }
+  .body { font-size: 19px; line-height: 1.75; }
+  .body.small { margin-top: 20px; font-size: 16.5px; color: var(--ink-2); }
+  sup { margin-left: 2px; font: 11px var(--mono); color: var(--blue); }
+
+  .try { line-height: 1.9; }
+  .try-words { white-space: nowrap; }
+  .inline-word { display: inline-block; min-width: 1.2em; font-style: italic; text-decoration: underline; text-decoration-color: var(--blue); text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+  .inline-key { margin: 0 4px 0 6px; padding: 1px 7px 2px; border: 1px solid var(--line); border-radius: 5px; background: none; font: 12.5px/1.5 var(--mono); color: var(--ink-2); cursor: pointer; vertical-align: 0.12em; transition: color 0.15s, background 0.15s, border-color 0.15s; }
+  .inline-key:hover { color: var(--blue); border-color: var(--blue); }
+  .inline-key[aria-pressed="true"] { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+
+  .book-table { width: 100%; border-collapse: collapse; border-top: 1.5px solid var(--rule); border-bottom: 1.5px solid var(--rule); font-size: 17px; }
+  .book-table thead th { padding: 10px 0 8px; border-bottom: 1px solid var(--line); font: 12px var(--mono); letter-spacing: 0.04em; color: var(--ink-3); text-align: left; }
+  .book-table tbody th { width: 120px; padding: 12px 16px 12px 0; font: 14px var(--mono); font-weight: 400; text-align: left; vertical-align: baseline; white-space: nowrap; }
+  .book-table td { padding: 12px 0; color: var(--ink-2); vertical-align: baseline; }
+  .book-table tbody tr:first-child th, .book-table tbody tr:first-child td { padding-top: 16px; }
+  .book-table tbody tr:last-child th, .book-table tbody tr:last-child td { padding-bottom: 16px; }
+
+  .manuscript { min-height: 8.4em; font-size: 28px; line-height: 1.55; }
+  .ms-line { min-height: 1.55em; white-space: pre-wrap; word-break: normal; }
+  .ms-done { color: var(--ink-3); }
+  .ms-line .caret { height: 0.95em; }
+
+  .leaders { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .leaders-title { margin-bottom: 10px; font: 12px var(--mono); color: var(--ink-3); }
+  .leaders li { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; font-size: 18px; }
+  .leaders code { font-size: 14px; color: var(--ink-2); }
+  .leaders i { flex: 1; min-width: 16px; border-bottom: 1.5px dotted var(--line); transform: translateY(-4px); }
+  .leaders .dim { font-size: 15px; color: var(--ink-2); }
+
+  .tally li { display: flex; gap: 10px; padding: 4px 0; }
+  .tally b { width: 26px; flex: none; font: italic 15px var(--serif); color: var(--ink-3); }
+  .tally .on, .tally .on b { color: var(--blue); }
+
+  .display-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; font-size: 34px; letter-spacing: -0.01em; }
+  .display-line code { font-size: 17px; color: var(--ink-2); }
+  .arrow { font-size: 22px; color: var(--ink-3); }
+
+  .fact + .fact { margin-top: 18px; }
+  .note-figure { font: italic 22px/1.4 var(--serif); color: var(--ink); }
+
+  .footnotes { counter-reset: fn; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+  .footnotes li { counter-increment: fn; display: grid; grid-template-columns: 22px 1fr; }
+  .footnotes li::before { content: counter(fn); font: 11px/2.2 var(--mono); color: var(--blue); }
+  .footnotes.plain li::before { content: "*"; color: var(--ink-3); }
+  .footnotes li + li { margin-top: 8px; }
+
+  .steps { counter-reset: st; }
+  .steps li { counter-increment: st; display: grid; grid-template-columns: 44px 1fr; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 19px; }
+  .steps li:first-child { border-top: 1.5px solid var(--rule); }
+  .steps li::before { content: counter(st) "."; font-style: italic; color: var(--ink-3); }
+
+  .foot-brand { display: inline-flex; align-items: center; font: italic 22px var(--serif); text-decoration: none; }
+  .foot-mark { width: 34px; height: 34px; margin-left: -8px; }
+
+  @media (max-width: 1100px) {
+    .row { grid-template-columns: minmax(0, 620px) 220px; column-gap: 44px; }
+    .row-no { grid-column: 1 / -1; text-align: left; padding: 0 0 10px; }
+    .row-no:empty { display: none; }
   }
-  .hero-icon { display: grid; place-items: center; width: 92px; height: 92px; margin: 0 auto 36px; border-radius: 23%; background: #fdf9f1; box-shadow: 0 0 0 1px rgb(44 45 52 / 0.06), 0 18px 40px -18px rgb(60 52 30 / 0.45); }
-  .hero-icon svg { width: 100%; height: 100%; --mark: #3a3b45; --mark-bar: #5585c6; }
-  .hero h1 { font-family: var(--display); font-size: clamp(42px, 6.6vw, 84px); line-height: 1.08; letter-spacing: -0.045em; }
-  &[data-lang="ko"] .hero h1 { line-height: 1.2; letter-spacing: -0.035em; }
-  .hero-sub { max-width: 34em; margin: 24px auto 0; font-size: clamp(17px, 1.6vw, 20px); color: var(--ink-2); }
-  .hero-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; margin-top: 34px; }
-  .hero-meta { font-size: 14px; color: var(--ink-2); }
-  .hero-demo { margin-top: clamp(48px, 6vw, 72px); }
-  .hero-note { max-width: 36em; margin: 18px auto 0; font-size: 13.5px; color: var(--ink-3); }
-
-  .block { max-width: 1120px; margin: 0 auto; padding: clamp(64px, 8vw, 112px) 24px; }
-  .block + .block { border-top: 1px solid var(--line); }
-  .block-head { max-width: 640px; }
-  .block h2 { font-family: var(--display); font-size: clamp(30px, 3.6vw, 46px); line-height: 1.12; letter-spacing: -0.035em; }
-  &[data-lang="ko"] .block h2 { line-height: 1.25; letter-spacing: -0.03em; }
-  .lede { margin-top: 18px; font-size: 17.5px; color: var(--ink-2); }
-  .small { margin-top: 22px; font-size: 14.5px; color: var(--ink-2); }
-  .arrow { color: var(--ink-3); }
-  .why { font-size: 13.5px; color: var(--ink-3); }
-
-  .keys-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: start; margin-top: 48px; }
-  .key-list li { display: grid; grid-template-columns: 132px 1fr; gap: 20px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; }
-  .key-list li:first-child { padding-top: 0; }
-  .key-list li > span:last-child { color: var(--ink-2); }
-  .caps { display: flex; }
-  .plain { font-size: 15px; font-weight: 600; }
-  .flip { padding: 26px 28px 24px; border-radius: 22px; background: var(--sheet); box-shadow: var(--lift); }
-  .flip-title { font-size: 13.5px; font-weight: 600; color: var(--ink-3); }
-  .flip-rows { margin-top: 16px; }
-  .flip-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
-  .flip-row + .flip-row { border-top: 1px solid var(--line); }
-  .flip-word { min-width: 3em; font-family: var(--display); font-size: 34px; font-weight: 500; letter-spacing: -0.02em; }
-  .flip-word span { display: inline-block; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; text-decoration-color: var(--blue); }
-  .flip-key {
-    min-width: 76px; height: 44px; padding: 0 16px; border: 0; border-radius: 10px; cursor: pointer;
-    background: var(--key); box-shadow: var(--key-edge); font: 600 15px/1 var(--font); color: var(--ink);
-    transition: transform 0.08s, box-shadow 0.08s, background 0.15s, color 0.15s;
-  }
-  .flip-key:hover { color: var(--blue); }
-  .flip-key:active { transform: translateY(2px); box-shadow: 0 0 0 1px var(--line); }
-  .flip-key[aria-pressed="true"] { background: var(--blue-soft); color: var(--blue); }
-  .flip-note { margin-top: 14px; font-size: 13.5px; color: var(--ink-2); }
-
-  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 48px; }
-  .rule { padding: 26px 28px; border-radius: 22px; background: var(--panel); }
-  .rule-title { margin-bottom: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
-  .rule li { display: flex; align-items: baseline; gap: 12px; padding: 11px 0; }
-  .rule li + li { border-top: 1px solid var(--line); }
-  .rule code { font-size: 15px; color: var(--ink-2); }
-  .rule b { font-size: 19px; font-weight: 600; }
-  .rule .why { margin-left: auto; }
-
-  .learn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 48px; }
-  .learn-step { display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; border-radius: 20px; background: var(--panel); }
-  .learn-step.learned { background: var(--blue-soft); }
-  .count { font-family: var(--display); font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; color: var(--ink-3); }
-  .learned .count { color: var(--blue); }
-  .dots { display: flex; gap: 6px; }
-  .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
-  .dots i.on { background: var(--ink-2); }
-  .learned .dots i.on { background: var(--blue); }
-  .learn-text { font-size: 15.5px; font-weight: 500; }
-  .learn-after { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-top: 28px; padding: 22px 26px; border-radius: 20px; background: var(--sheet); box-shadow: var(--lift); }
-  .learn-after code { font-size: 16px; color: var(--ink-2); }
-  .learn-after b { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
-
-  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 48px; }
-  .facts li { display: flex; flex-direction: column; gap: 10px; }
-  .facts b { font-family: var(--display); font-size: clamp(28px, 2.8vw, 36px); font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; }
-  .facts span { font-size: 15px; color: var(--ink-2); }
-  .measured { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px 40px; margin-top: 52px; padding-top: 24px; border-top: 1px dashed var(--line); }
-  .measured p { display: flex; align-items: baseline; gap: 10px; }
-  .measured b { font: 600 18px/1 var(--mono); white-space: nowrap; }
-  .measured span { font-size: 14px; color: var(--ink-2); }
-  .measured a { margin-left: auto; font-size: 14px; color: var(--ink-2); text-underline-offset: 4px; }
-
-  .install-card { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: clamp(32px, 5vw, 56px); border-radius: 28px; background: var(--sheet); box-shadow: var(--lift); position: relative; overflow: hidden; }
-  .install-head .hero-cta { justify-content: flex-start; }
-  .install-steps { display: flex; flex-direction: column; gap: 10px; align-self: center; }
-  .install-steps li { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 999px; background: var(--page); box-shadow: 0 0 0 1px var(--line); font-size: 15.5px; font-weight: 500; }
-  .num { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--page); font-size: 14px; font-weight: 650; }
-  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 22px; padding: 0 8px; font-size: 14px; color: var(--ink-2); }
-
-  .foot-brand { display: inline-flex; align-items: center; gap: 4px; font-size: 20px; font-weight: 650; letter-spacing: -0.02em; text-decoration: none; }
-  .foot-mark { width: 34px; height: 34px; margin-left: -7px; }
-
-  @media (max-width: 960px) {
-    .keys-grid, .install-card { grid-template-columns: 1fr; }
-    .facts { grid-template-columns: 1fr 1fr; }
-    .nav-hide { display: none; }
+  @media (max-width: 860px) {
+    .row { grid-template-columns: minmax(0, 1fr); padding: 0 24px; }
+    .row-note { padding-top: 18px; }
+    .row-note:empty { display: none; }
+    .head { padding: 22px 24px 0; }
+    .head-nav { gap: 18px; }
+    .hero-head { padding: 0 24px; }
+    .leaders { grid-template-columns: 1fr; gap: 28px; }
+    .fact .row-note { order: -1; padding: 0 0 2px; }
+    .fact + .fact { margin-top: 26px; }
   }
   @media (max-width: 640px) {
-    .top-in { padding: 0 16px; }
-    .block { padding-left: 20px; padding-right: 20px; }
-    .hero { padding-left: 16px; padding-right: 16px; }
-    .hero-icon { width: 76px; height: 76px; margin-bottom: 28px; }
-    .rules, .learn-row, .notes { grid-template-columns: 1fr; }
-    .learn-step { flex-direction: row; align-items: center; padding: 18px 20px; }
-    .count { font-size: 30px; min-width: 28px; }
-    .facts { gap: 26px 20px; }
-    .key-list li { grid-template-columns: 1fr; gap: 8px; }
-    .rule { padding: 20px 20px; }
-    .install-steps li { border-radius: 18px; align-items: flex-start; }
-    .measured a { margin-left: 0; }
-    .measured p { flex-direction: column; gap: 6px; }
+    font-size: 17px;
+    .head-nav a { display: none; }
+    .hero { padding-top: 64px; }
+    .hero-title { font-size: clamp(40px, 11.6vw, 60px); }
+    .hero-line { font-size: 19px; }
+    .body { font-size: 17.5px; }
+    .chapter h2 { font-size: 30px; }
+    .manuscript { font-size: 22px; min-height: 6.4em; }
+    .display-line { font-size: 26px; }
+    .book-table tbody th { width: 92px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
