@@ -4,6 +4,8 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
+import { keyboardCss, keyboardHtml, keysFor, keyVars, vars } from "../src/keyboard.ts";
+
 const site = resolve(import.meta.dirname, "..");
 const { chromium } = createRequire(resolve(site, "../../axolotl/package.json"))("playwright-core");
 const frames = JSON.parse(readFileSync(join(site, "src/frames.json"), "utf8"));
@@ -23,47 +25,40 @@ const icon = `data:image/svg+xml;base64,${Buffer.from(appIcon).toString("base64"
 const font = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Apple SD Gothic Neo', Pretendard, system-ui, sans-serif`;
 const mono = `ui-monospace, 'SF Mono', Menlo, monospace`;
 const base = `*{margin:0;box-sizing:border-box}html,body{width:100%;height:100%}body{font-family:${font};-webkit-font-smoothing:antialiased}`;
-const dots = (c) => `background-image:radial-gradient(${c} 1.6px, transparent 1.7px);background-size:28px 28px`;
 
-const lines = frames.lines.map((words) => words.map((w) => w.out).join(" "));
+const rounded = `'SF Pro Rounded', -apple-system, 'Apple SD Gothic Neo', system-ui, sans-serif`;
+const palette = {
+  light: { page: "#f8f4ec", surface: "#fffdf9", ink: "#2f3038", ink2: "#6a6971", blue: "#3f74c2", line: "rgb(47 48 56 / .1)", focus: "rgb(85 133 198 / .32)", kb: keyVars.light },
+  dark: { page: "#121214", surface: "#1c1c1f", ink: "#f3f0e9", ink2: "#a4a2a3", blue: "#8fb4f0", line: "rgb(243 240 233 / .1)", focus: "rgb(143 180 240 / .3)", kb: keyVars.dark },
+};
+const kbStyle = `<style>${keyboardCss(rounded)}</style>`;
+const pressed = (html, ids) => ids.reduce((h, id) => h.replace(`data-k="${id}"`, `data-k="${id}" data-down`).replace(/class="(kk [^"]*)"( data-k="[^"]*" data-down)/, 'class="$1 down"$2'), html);
+const field = (p, text, size) =>
+  `<div style="display:flex;align-items:center;height:${size * 2.5}px;padding:0 ${size * 0.85}px;border-radius:${size * 0.5}px;background:${p.surface};box-shadow:0 0 0 1px ${p.line},0 0 0 ${size * 0.18}px ${p.focus},0 14px 36px -18px rgb(60 50 30 / .3);font:500 ${size}px ${rounded};color:${p.ink};white-space:pre">${text}<span style="display:inline-block;width:${Math.max(2, size / 14)}px;height:${size * 1.05}px;margin-left:2px;background:${p.blue}"></span></div>`;
+
 const typing = frames.lines[1][2];
 const shown = 6;
 const before = frames.lines[1].slice(0, 2).map((w) => w.out).join(" ");
+const typed = (p) => `${before} <span style="text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;text-decoration-color:${p.blue}">${typing.frames[shown]}</span>`;
+const board = (note, ids) => pressed(keyboardHtml(note), ids);
 
-const serif = `Charter, 'Iowan Old Style', Georgia, AppleMyungjo, serif`;
-const palette = {
-  light: { page: "#f5efe2", ink: "#27241d", ink2: "#5e584c", ink3: "#958c7a", blue: "#3a66b0", soft: "rgb(58 102 176 / .12)" },
-  dark: { page: "#17150f", ink: "#e7e0d0", ink2: "#a8a08f", ink3: "#6f6858", blue: "#93b2ea", soft: "rgb(147 178 234 / .16)" },
-};
-const caret = (c, h) => `<span style="display:inline-block;width:4px;height:${h}px;margin-left:4px;vertical-align:-${Math.round(h * 0.12)}px;background:${c}"></span>`;
-
-const card = (p) => {
-  const keys = [...typing.keys.slice(0, shown + 1)]
-    .map((k, i, a) => `<span style="padding:0 4px;border-radius:5px;${i === a.length - 1 ? `background:${p.soft};color:${p.blue}` : ""}">${k}</span>`)
-    .join("");
-  return `<body style="background:${p.page};font-family:${serif};padding:110px 0 0 80px">
-    <p style="font:20px ${mono};color:${p.ink3};margin-bottom:34px">§2</p>
-    <p style="font-size:44px;line-height:1.55;color:${p.ink3}">${lines[0]}</p>
-    <p style="font-size:44px;line-height:1.55;color:${p.ink}">${before} <span style="text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:12px;text-decoration-color:${p.blue}">${typing.frames[shown]}</span>${caret(p.blue, 44)}</p>
-    <p style="margin-top:56px;font:22px ${mono};color:${p.ink3}">${keys}</p>
+const card = (p) => `<body style="background:${p.page};${vars(p.kb).replace(/\n/g, "")}">${kbStyle}
+    <div style="position:absolute;left:64px;top:64px;width:600px">${field(p, typed(p), 30)}</div>
+    <div class="kb" style="position:absolute;left:40px;top:196px;width:1240px">${board("안 눌러도 돼요", keysFor(typing.keys[shown]))}</div>
   </body>`;
-};
 
-const head = frames.hero.ko.map((w) => w.out).join(" ").replace("안 ", "안<br>");
-const og = `<body style="background:#f5efe2;font-family:${serif};color:#27241d;padding:64px 80px;display:flex;flex-direction:column;justify-content:space-between">
-  <div style="display:flex;align-items:center;gap:4px;font-style:italic;font-size:30px"><svg viewBox="0 0 100 100" width="52" height="52" style="margin-left:-12px">${mark()}</svg>Tavi</div>
-  <div style="display:grid;grid-template-columns:1fr 250px;gap:40px;align-items:end">
-    <p style="font-size:92px;line-height:1.2;letter-spacing:-0.03em">${head}${caret("#3a66b0", 88)}</p>
-    <div style="font:17px/1.7 ${mono};color:#958c7a;padding-bottom:18px">누른 키<br><span style="color:#5e584c">${frames.hero.ko.map((w) => w.keys).join(" ")}</span></div>
-  </div>
-  <p style="font-size:26px;color:#5e584c">Tavi는 한국어와 영어를 한 번에 치게 해 주는 무료 macOS 입력기예요.</p>
+const og = (p) => `<body style="background:${p.page};font-family:${rounded};color:${p.ink};${vars(p.kb).replace(/\n/g, "")}">${kbStyle}
+  <div style="position:absolute;left:72px;top:64px;display:flex;align-items:center;gap:2px;font-weight:700;font-size:26px"><svg viewBox="0 0 100 100" width="44" height="44" style="margin-left:-10px">${mark()}</svg>Tavi</div>
+  <p style="position:absolute;left:72px;top:150px;font-weight:700;font-size:74px;line-height:1.12;letter-spacing:-0.045em">한/영 키,<br>이제 안 눌러도 돼요.</p>
+  <div style="position:absolute;left:690px;top:120px;width:460px">${field(p, typed(p), 26)}</div>
+  <div class="kb" style="position:absolute;left:520px;top:390px;width:1000px">${board("안 눌러도 돼요", keysFor(typing.keys[shown]))}</div>
 </body>`;
 
 const tmp = mkdtempSync(join(tmpdir(), "tavi-site-"));
 const jobs = [
   ["public/icon-32.png", 32, 32, `<body style="display:grid;place-items:center"><img src="${icon}" style="width:32px"></body>`],
   ["public/icon-180.png", 180, 180, `<body style="background:${cream}"><svg viewBox="0 0 100 100" width="180" height="180">${mark()}</svg></body>`],
-  ["public/og/home.png", 1200, 630, og],
+  ["public/og/home.png", 1200, 630, og(palette.light)],
   [join(tmp, "card-light.png"), 1080, 700, card(palette.light)],
   [join(tmp, "card-dark.png"), 1080, 700, card(palette.dark)],
 ];

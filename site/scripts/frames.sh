@@ -18,23 +18,16 @@ cat > "$work/Sources/Frames/main.swift" <<'SWIFT'
 import Foundation
 import TaviCore
 
-func type(_ line: String, _ engine: inout CompositionEngine) -> [[String: Any]] {
+var engine = CompositionEngine()
+var lines: [[[String: Any]]] = []
+for line in CommandLine.arguments.dropFirst(2) {
   var words: [[String: Any]] = []
   for word in line.split(separator: " ") {
     var frames: [String] = []
     for key in word { engine.append(String(key)); frames.append(engine.text) }
     words.append(["keys": String(word), "frames": frames, "out": engine.commit(learn: false).text])
   }
-  return words
-}
-let args = CommandLine.arguments
-var ko = CompositionEngine()
-var en = CompositionEngine()
-let hero: [String: Any] = ["ko": type(args[2], &ko), "en": type(args[3], &en)]
-var engine = CompositionEngine()
-var lines: [[[String: Any]]] = []
-for line in args.dropFirst(4) {
-  lines.append(type(line, &engine))
+  lines.append(words)
 }
 var toggles: [[String]] = []
 for word in CommandLine.arguments[1].split(separator: " ") {
@@ -44,14 +37,12 @@ for word in CommandLine.arguments[1].split(separator: " ") {
   e.sourceChanged(to: .korean)
   toggles.append([String(word), auto, e.text])
 }
-let data = try JSONSerialization.data(withJSONObject: ["hero": hero, "lines": lines, "toggles": toggles], options: [.sortedKeys])
+let data = try JSONSerialization.data(withJSONObject: ["lines": lines, "toggles": toggles], options: [.sortedKeys])
 FileManager.default.createFile(atPath: "out.json", contents: data)
 SWIFT
 cd "$work"
 swift build -c release -q
 ./.build/release/Frames "so go" \
-  "gksdud zl, dlwp dks snffjeh ehody" \
-  "Put down the language key." \
   "dhsmf 3tldp Figmafh qhkdy" \
   "APIfmf ajswj rhclfrpdy" \
   "push gkrh dusfkrgkfrpdy" \

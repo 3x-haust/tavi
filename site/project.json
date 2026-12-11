@@ -14,7 +14,7 @@
   },
   "card": {
     "line": [
-      "한영 키, 이제 안 눌러도 돼요.",
+      "한/영 키, 이제 안 눌러도 돼요.",
       "Put down the language key."
     ],
     "rest": [
@@ -40,7 +40,7 @@
     {
       "path": "",
       "title": [
-        "Tavi: 한영 키, 이제 안 눌러도 돼요",
+        "Tavi: 한/영 키, 이제 안 눌러도 돼요",
         "Tavi: put down the language key"
       ],
       "description": [
@@ -49,7 +49,7 @@
       ],
       "image": "og/home.png",
       "imageAlt": [
-        "Tavi: 한영 키, 이제 안 눌러도 돼요",
+        "Tavi: 한/영 키, 이제 안 눌러도 돼요",
         "Tavi: put down the language key"
       ],
       "schema": {
