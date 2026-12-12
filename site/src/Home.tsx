@@ -539,12 +539,31 @@ const Root = styled.div`
     .head-nav a { display: none; }
     .hero { padding: 56px 20px 0; }
     .hero-title { font-size: clamp(32px, 10vw, 48px); }
-    .stage { margin-top: 48px; margin-left: -20px; margin-right: -20px; padding: 8px 0 0 20px; overflow: hidden; }
+    .stage { margin-top: 48px; margin-left: -20px; margin-right: -20px; padding: 8px 0 0 20px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent calc(100% - 2px)); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent calc(100% - 2px)); }
     .field { height: 56px; margin: 0 20px 4px 0; padding: 0 16px; }
     .field-text { font-size: 20px; }
-    .kb-wrap { width: 128%; padding-top: 44px; padding-bottom: 28px; }
+    .stage::before { inset: 18% 0 0; }
+    .kb-wrap { width: calc((100% - 22px) / 0.7737); padding-top: 44px; padding-bottom: 28px; }
+    .kb-row { height: 6.7cqw; }
+    .kk.letter .ka, .kk.num .kb-b { font-size: max(13px, 3cqw); font-weight: 500; }
+    .kk.mod .ka { font-size: max(12px, 2.6cqw); }
+    .kk i { white-space: nowrap; }
+    .kk-arrows { visibility: hidden; }
+    .kk.mod:not(:has(.ka)) .kb-b { display: block; left: 1.3cqw; right: auto; bottom: 1.1cqw; font-size: 12px; color: var(--kb-label-2); }
+    .kk.mod.down .kb-b { color: var(--kb-hit); }
+    .tip { left: calc(-1.9cqw - 15px); width: max-content; max-width: 5.9em; padding: 5px 7px; border-radius: 8px; font-size: 12px; line-height: 1.25; text-align: left; white-space: normal; }
+    .tip::after { left: calc(1.9cqw + 24px); }
     .stage-note { margin: 4px 20px 0 4px; text-align: left; }
+    .part h2 { text-wrap: balance; }
     .facts b { font-size: 26px; }
+    .head-nav button { position: relative; }
+    .head-nav button::after, .brand::after, .measured a::after, .cap.press::after { content: ""; position: absolute; inset: -11px -8px; }
+    .brand { position: relative; }
+    .brand::after { inset: -6px -4px; }
+    .measured a { position: relative; }
+    .measured a::after { inset: -15px -4px; }
+    .cap.press { position: relative; }
+    .cap.press::after { inset: -6px -4px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
