@@ -36,10 +36,9 @@ const pressed = (html, ids) => ids.reduce((h, id) => h.replace(`data-k="${id}"`,
 const field = (p, text, size) =>
   `<div style="display:flex;align-items:center;height:${size * 2.5}px;padding:0 ${size * 0.85}px;border-radius:${size * 0.5}px;background:${p.surface};box-shadow:0 0 0 1px ${p.line},0 0 0 ${size * 0.18}px ${p.focus},0 14px 36px -18px rgb(60 50 30 / .3);font:500 ${size}px ${rounded};color:${p.ink};white-space:pre">${text}<span style="display:inline-block;width:${Math.max(2, size / 14)}px;height:${size * 1.05}px;margin-left:2px;background:${p.blue}"></span></div>`;
 
-const typing = frames.lines[1][2];
-const shown = 6;
-const before = frames.lines[1].slice(0, 2).map((w) => w.out).join(" ");
-const typed = (p) => `${before} <span style="text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;text-decoration-color:${p.blue}">${typing.frames[shown]}</span>`;
+const typing = frames.lines[0][0];
+const shown = 9;
+const typed = (p) => `<span style="text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em;text-decoration-color:${p.blue}">${typing.frames[shown]}</span>`;
 const board = (note, ids) => pressed(keyboardHtml(note), ids);
 
 const card = (p) => `<body style="background:${p.page};${vars(p.kb).replace(/\n/g, "")}">${kbStyle}
@@ -49,8 +48,8 @@ const card = (p) => `<body style="background:${p.page};${vars(p.kb).replace(/\n/
 
 const og = (p) => `<body style="background:${p.page};font-family:${rounded};color:${p.ink};${vars(p.kb).replace(/\n/g, "")}">${kbStyle}
   <div style="position:absolute;left:72px;top:64px;display:flex;align-items:center;gap:2px;font-weight:700;font-size:26px"><svg viewBox="0 0 100 100" width="44" height="44" style="margin-left:-10px">${mark()}</svg>Tavi</div>
-  <p style="position:absolute;left:72px;top:150px;font-weight:700;font-size:74px;line-height:1.12;letter-spacing:-0.045em">한/영 키,<br>이제 안 눌러도 돼요.</p>
-  <div style="position:absolute;left:690px;top:120px;width:460px">${field(p, typed(p), 26)}</div>
+  <p style="position:absolute;left:72px;top:156px;font-weight:700;font-size:62px;line-height:1.12;letter-spacing:-0.045em">dkssudgktpdy를 쳐도<br>안녕하세요가 됩니다.</p>
+  <div style="position:absolute;left:744px;top:150px;width:400px">${field(p, typed(p), 26)}</div>
   <div class="kb" style="position:absolute;left:520px;top:390px;width:1000px">${board("안 눌러도 돼요", keysFor(typing.keys[shown]))}</div>
 </body>`;
 

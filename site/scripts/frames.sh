@@ -43,6 +43,7 @@ SWIFT
 cd "$work"
 swift build -c release -q
 ./.build/release/Frames "so go" \
+  "dkssudgktpdy" \
   "dhsmf 3tldp Figmafh qhkdy" \
   "APIfmf ajswj rhclfrpdy" \
   "push gkrh dusfkrgkfrpdy" \

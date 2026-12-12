@@ -14,8 +14,8 @@
   },
   "card": {
     "line": [
-      "한/영 키, 이제 안 눌러도 돼요.",
-      "Put down the language key."
+      "dkssudgktpdy를 쳐도 안녕하세요가 됩니다.",
+      "Type dkssudgktpdy, get 안녕하세요."
     ],
     "rest": [
       "Tavi는 한국어와 영어를 한 번에 치게 해 주는 macOS 입력기예요.",
@@ -40,8 +40,8 @@
     {
       "path": "",
       "title": [
-        "Tavi: 한/영 키, 이제 안 눌러도 돼요",
-        "Tavi: put down the language key"
+        "Tavi: dkssudgktpdy를 쳐도 안녕하세요가 됩니다",
+        "Tavi: type dkssudgktpdy, get 안녕하세요"
       ],
       "description": [
         "Tavi는 한국어와 영어를 한 번에 치게 해 주는 macOS 입력기예요. dkssudgktpdy를 치면 안녕하세요, APIfmf를 치면 API를이 나와요. 무료예요.",
@@ -49,8 +49,8 @@
       ],
       "image": "og/home.png",
       "imageAlt": [
-        "Tavi: 한/영 키, 이제 안 눌러도 돼요",
-        "Tavi: put down the language key"
+        "Tavi: dkssudgktpdy를 쳐도 안녕하세요가 됩니다",
+        "Tavi: type dkssudgktpdy, get 안녕하세요"
       ],
       "schema": {
         "@type": "SoftwareApplication",

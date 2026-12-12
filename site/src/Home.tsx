@@ -128,14 +128,14 @@ function Hero() {
       <motion.h1 id="hero-title" className="hero-title" {...motionPresets.enter(0)}>
         {L(
           <>
-            한/영 키,
+            dkssudgktpdy를 쳐도
             <br />
-            이제 안 눌러도 돼요.
+            안녕하세요가 됩니다.
           </>,
           <>
-            Put down
+            Type dkssudgktpdy,
             <br />
-            the language key.
+            get 안녕하세요.
           </>,
         )}
       </motion.h1>
@@ -538,7 +538,7 @@ const Root = styled.div`
     .head-nav { gap: 18px; }
     .head-nav a { display: none; }
     .hero { padding: 56px 20px 0; }
-    .hero-title { font-size: clamp(36px, 10.6vw, 48px); }
+    .hero-title { font-size: clamp(32px, 10vw, 48px); }
     .stage { margin-top: 48px; margin-left: -20px; margin-right: -20px; padding: 8px 0 0 20px; overflow: hidden; }
     .field { height: 56px; margin: 0 20px 4px 0; padding: 0 16px; }
     .field-text { font-size: 20px; }
