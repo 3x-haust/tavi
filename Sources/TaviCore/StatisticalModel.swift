@@ -155,13 +155,19 @@ struct StatisticalModel: Sendable {
         knownKorean.contains(text)
     }
 
-    private func averageEnglishLogProbability(_ word: String) -> Double {
+    /// Compare a partial word to uniform letters without penalizing it for not ending yet.
+    func isLikelyEnglishPrefix(_ token: String) -> Bool {
+        guard let word = Self.normalizedASCII(token), word.count >= 2 else { return false }
+        return averageEnglishLogProbability(word, complete: false) > -log(Double(Self.symbolCount - 1))
+    }
+
+    private func averageEnglishLogProbability(_ word: String, complete: Bool = true) -> Double {
         var codes = [0, 0]
         codes.reserveCapacity(word.count + 3)
         for scalar in word.unicodeScalars {
             codes.append(Int(scalar.value) - 96)
         }
-        codes.append(0)
+        if complete { codes.append(0) }
 
         var total = 0.0
         for index in 2..<codes.count {

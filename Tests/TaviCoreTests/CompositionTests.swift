@@ -2,6 +2,29 @@ import XCTest
 @testable import TaviCore
 
 final class CompositionTests: XCTestCase {
+    func testLikelyEnglishPrefixesDoNotFlashChatJamo() {
+        for word in ["test", "developer", "search", "browser", "network"] {
+            var value = CompositionEngine()
+            for key in word {
+                value.append(String(key))
+                XCTAssertEqual(value.text, value.raw, word)
+            }
+            XCTAssertEqual(value.commit().text, word)
+        }
+    }
+
+    func testChatAndKoreanRemainAvailableAlongsideEnglishPrefixes() {
+        for (keys, expected) in [("zz", "ㅋㅋ"), ("gg", "ㅎㅎ"), ("rt", "ㄱㅅ"), ("dkssud", "안녕")] {
+            XCTAssertEqual(engine(keys).text, expected)
+        }
+        var value = engine("te")
+        value.lock(to: .korean)
+        XCTAssertEqual(value.commit().text, "ㅅㄷ")
+        value.words = [LearnedWord(raw: "te", text: "ㅅㄷ", confirmations: 3)]
+        type("te", into: &value)
+        XCTAssertEqual(value.text, "ㅅㄷ")
+    }
+
     func testOrdinaryEnglishAndKoreanUseStatisticalEvidence() {
         XCTAssertEqual(engine("garden").text, "garden")
         XCTAssertEqual(engine("window").text, "window")

@@ -82,6 +82,12 @@ struct Lexicon {
             englishScore = max(englishScore, 14)
         } else if Self.isAcronym(raw) {
             englishScore = max(englishScore, 10)
+        } else if let first = hangul.first, hangul.dropFirst().contains(where: { $0 != first }),
+                  Hangul.jamoCount(hangul) == hangul.count,
+                  Self.model.isLikelyEnglishPrefix(raw) {
+            // The chat bonus can flash ㅅㄷ and ㅅㄷㄴ on the way to "test". Prefer a
+            // plausible Latin prefix until there is a syllable. Keep repeats like ㅋㅋ.
+            englishScore = max(englishScore, koreanScore + 1)
         }
         if let previousToken {
             if Self.isKoreanText(previousToken) {

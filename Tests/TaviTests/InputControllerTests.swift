@@ -77,6 +77,24 @@ final class InputControllerTests: XCTestCase {
         XCTAssertEqual(client.view.string, "hello 안녕 한글", "The next word must not replace the committed word")
     }
 
+    func testMarkedTextUsesAnUnderlineAndAnInsertionPoint() throws {
+        try type("tes")
+        XCTAssertEqual(client.view.string, "tes")
+        XCTAssertEqual(client.view.selectedRange(), NSRange(location: 3, length: 0))
+        let mark = try XCTUnwrap(client.lastMark)
+        let attributes = mark.attributes(at: 0, effectiveRange: nil)
+        XCTAssertEqual(attributes[.underlineStyle] as? Int, NSUnderlineStyle.single.rawValue)
+        XCTAssertEqual(attributes[.backgroundColor] as? NSColor, .clear)
+        XCTAssertTrue(send("", code: 51))
+        XCTAssertEqual(client.view.string, "te")
+        try type("st")
+        XCTAssertTrue(send(" ", code: 49))
+        XCTAssertFalse(client.view.hasMarkedText())
+        try type("dkssud")
+        XCTAssertEqual(client.view.string, "test 안녕")
+        XCTAssertEqual(client.view.selectedRange(), NSRange(location: 7, length: 0))
+    }
+
     func testUnavailableSelectionDoesNotBlockEnglishMarkedText() throws {
         client.reportsSelection = false
 
@@ -211,6 +229,7 @@ private final class EditorClient: NSObject, IMKTextInput {
     var hasInsertionPoint = true
     var caretOverride: NSRect?
     private(set) var markCalls = 0
+    private(set) var lastMark: NSAttributedString?
     private(set) var insertCalls = 0
     private(set) var caretQueries = 0
 
@@ -228,6 +247,7 @@ private final class EditorClient: NSObject, IMKTextInput {
 
     func setMarkedText(_ string: Any!, selectionRange: NSRange, replacementRange: NSRange) {
         markCalls += 1
+        lastMark = string as? NSAttributedString
         view.setMarkedText(string!, selectedRange: selectionRange, replacementRange: replacementRange)
     }
 
