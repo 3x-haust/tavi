@@ -306,8 +306,14 @@ final class TaviInputController: IMKInputController {
         case .pass:
             return false
         case .mark(let text):
+            // Ask the host for a single composition underline, without a selection fill.
+            // The host remains responsible for drawing its own marked text.
+            let marked = NSAttributedString(string: text, attributes: [
+                .underlineStyle: NSUnderlineStyle.single.rawValue,
+                .backgroundColor: NSColor.clear,
+            ])
             client.setMarkedText(
-                text, selectionRange: NSRange(location: (text as NSString).length, length: 0),
+                marked, selectionRange: NSRange(location: marked.length, length: 0),
                 replacementRange: replacement
             )
             // Some clients never report their marked text; only one that does is trusted to have taken it.
